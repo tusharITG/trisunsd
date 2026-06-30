@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FBAD18; --orange-soft:#FDC65A; --orange-wash:rgba(251,173,24,0.10); --orange-ink:#9a5a05;
+    --slate:#313039; --charcoal:#262626; --blue:#0077C0; --sky:#3A8DC2; --teal:#15495F;
+    --cream:#FAF9F5; --white:#FFFFFF; --gray:#666666; --line:#E8E8E8; --line-2:#E2E2E2;
+    --fs-display:clamp(2.3rem,5.2vw,4.8rem); --fs-h1:clamp(2.1rem,4.4vw,4rem);
+    --fs-h2:clamp(1.6rem,3vw,2.75rem); --fs-h3:clamp(1.2rem,2vw,1.6rem);
+    --fs-lead:clamp(1.1rem,1.6vw,1.45rem); --fs-body:clamp(1rem,1.15vw,1.125rem);
+    --fs-small:0.875rem; --fs-mono:0.78rem;
+    --ease-out:cubic-bezier(0.22,1,0.36,1);
+    --pad-x:clamp(1.25rem,5vw,6rem); --sec-y:clamp(6rem,12vh,12rem); --maxw:1440px;
+    --disp:'Poppins',system-ui,sans-serif;
+    --mono:'Poppins',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:auto}
+  body{background:var(--cream);color:var(--slate);font-family:'Poppins',system-ui,-apple-system,sans-serif;font-size:var(--fs-body);line-height:1.6;overflow-x:hidden}
+  ::selection{background:var(--orange);color:var(--charcoal)}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
+  /* motion-prep — only hide when full motion is confirmed (flash-free reveals) */
+  [data-motion="full"] [data-reveal]{opacity:0;transform:translateY(26px)}
+  [data-motion="full"] [data-split]{opacity:0}
+  /* hero mask lines are hidden via JS gsap.fromTo (no CSS transform — GSAP misreads a % matrix as px); the preloader covers the hero during load so there is no flash */
+  @keyframes ps-spin{to{transform:rotate(360deg)}}
+  @keyframes ps-pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.85;transform:scale(1.05)}}
+  @keyframes ps-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+  /* responsive layout flips that inline styles can't express */
+  @media(max-width:980px){
+    #ps-nav-links{display:none !important}
+    #ps-burger{display:flex !important}
+  }
+  @media(max-width:860px){
+    [data-hero-grid]{grid-template-columns:1fr !important}
+    [data-hero-art]{order:-1;max-width:340px !important;margin:0 auto !important}
+    [data-grid="2"]{grid-template-columns:1fr !important}
+    #sampling [data-stagger]{grid-template-columns:1fr !important}
+    #sampling-fork{display:none !important}
+    #tl-wrap > div:nth-child(1),#tl-wrap > div:nth-child(2){display:none !important}
+    #tl-wrap > div:nth-child(3){flex-direction:column !important;gap:22px !important}
+    #arch-stage{grid-template-columns:1fr !important}
+    #arch-svg{display:none !important}
+    #arch-hub{max-width:240px !important;aspect-ratio:auto !important;padding:24px 18px !important;order:-1}
+  }
+  @media(max-width:1024px){
+    #flow-stage{min-height:0 !important}
+    #flow-track{flex-direction:column !important;width:100% !important;padding:0 var(--pad-x) !important;transform:none !important}
+    #flow-track > [data-flow-step]{width:100% !important;max-width:620px !important;padding:20px 0 !important;border-bottom:1px solid var(--line) !important;opacity:1 !important}
+    #flow-line,#flow-line-fill,#flow-token,#flow-hint{display:none !important}
+    #flow-track > [data-flow-step] [data-flow-node]{width:48px !important;height:48px !important}
+  }
+  @media(max-width:640px){
+    [data-grid="2x2"]{grid-template-columns:1fr 1fr !important}
+    #ps-prog{transform:scale(.8);transform-origin:bottom right}
+    #rm-diagram > div:last-child{flex-direction:column !important}
+    #rm-diagram > div:last-child > div{width:100% !important}
+    #rm-crown{display:none !important}
+    #rm-arrow-one svg,#rm-arrow-two svg{transform:rotate(90deg)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+    [data-reveal]{opacity:1 !important;transform:none !important}
+    [data-split]{opacity:1 !important}
+    [data-mask] > span{transform:none !important}
+  }
+</style>
+<script>
+  (function(){try{var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.setAttribute('data-motion',r?'reduced':'full');}catch(e){document.documentElement.setAttribute('data-motion','full');}})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js"></script>
+<script src="./image-slot.js"></script>
+<script src="./modules-data.js"></script>
+<style>
+  #ps-modal{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;padding:24px}
+  #ps-modal[data-open]{display:flex}
+  #ps-modal-backdrop{position:fixed;inset:0;background:rgba(38,38,38,0.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;cursor:pointer}
+  #ps-modal-panel{position:relative;z-index:1;width:min(960px,92vw);max-height:88vh;background:var(--cream);border-radius:22px;box-shadow:0 40px 120px -40px rgba(49,48,57,0.45);display:flex;flex-direction:column;overflow:hidden}
+  #ps-modal-head{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:clamp(1.4rem,3vw,2rem) clamp(1.6rem,4vw,2.6rem);border-bottom:1px solid var(--line)}
+  #ps-modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:clamp(1.3rem,3vw,1.9rem) clamp(1.6rem,4vw,2.6rem) clamp(2rem,4vw,2.8rem)}
+  #ps-modal-close:hover{background:var(--orange-wash);border-color:var(--orange-ink)}
+  .ps-m-intro{font-size:var(--fs-lead);color:var(--slate);line-height:1.5}
+  .ps-m-sec{margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+  .ps-m-eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(49,48,57,0.55);margin-bottom:14px;font-weight:600}
+  .ps-m-eyebrow::before{content:"";flex:0 0 auto;width:18px;height:2px;background:var(--orange)}
+  .ps-m-p{font-size:0.98rem;color:var(--charcoal);line-height:1.6;margin:10px 0;max-width:70ch}
+  .ps-m-list,.ps-m-steps{margin:10px 0;padding:0;list-style:none;max-width:72ch}
+  .ps-m-list li{position:relative;padding-left:22px;margin:8px 0;font-size:0.98rem;color:var(--charcoal);line-height:1.55}
+  .ps-m-list li::before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+  .ps-m-steps{counter-reset:s}
+  .ps-m-steps li{counter-increment:s;position:relative;padding-left:36px;margin:10px 0;font-size:0.98rem;color:var(--charcoal);line-height:1.55}
+  .ps-m-steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;background:var(--slate);color:var(--cream);font-size:0.72rem;display:flex;align-items:center;justify-content:center}
+  .ps-chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}
+  .ps-chip{font-family:var(--mono);font-size:0.72rem;color:var(--charcoal);background:var(--white);border:1px solid var(--line-2);border-radius:7px;padding:5px 10px}
+  .ps-kv-h{font-family:var(--disp);font-weight:600;font-size:0.95rem;color:var(--slate);margin:16px 0 8px}
+  .ps-kv{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--white)}
+  .ps-kv-row{display:grid;grid-template-columns:minmax(130px,0.45fr) 1fr;gap:14px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:0.9rem}
+  .ps-kv-row:last-child{border-bottom:0}
+  .ps-kv-k{font-family:var(--mono);font-size:0.78rem;color:var(--slate)}
+  .ps-kv-v{color:var(--gray)}
+  .ps-m-note{border-left:3px solid var(--orange);background:var(--orange-wash);border-radius:0 10px 10px 0;padding:11px 15px;margin:13px 0;font-size:0.92rem;color:var(--charcoal);line-height:1.55;max-width:72ch}
+  .ps-diagram{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.74rem;color:var(--slate);background:var(--white);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:13px 0;overflow-x:auto;line-height:1.7;white-space:pre}
+  .ps-card-aff{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:18px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--orange-ink)}
+  .ps-card-aff span{transition:transform .3s var(--ease-out)}
+  .ps-module-card:hover .ps-card-aff span{transform:translateX(5px)}
+  @media(max-width:640px){
+    #ps-modal{align-items:flex-end;padding:0}
+    #ps-modal-panel{width:100vw;max-width:none;height:96dvh;max-height:none;border-radius:20px 20px 0 0}
+    .ps-kv-row{grid-template-columns:1fr;gap:2px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #ps-modal-backdrop,#ps-modal-panel{opacity:1 !important;transform:none !important}
+  }
+</style>
+</helmet>
+
+<div id="ps-pre" style="position:fixed;inset:0;z-index:9999;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px">
+  <svg id="ps-presun" width="92" height="92" viewBox="-40 -40 80 80" fill="none" aria-hidden="true">
+    <circle cx="0" cy="0" r="14" fill="var(--orange)"></circle>
+    <g stroke="var(--orange)" stroke-width="3" stroke-linecap="round">
+      <line data-ray x1="20" y1="0" x2="33" y2="0"></line>
+      <line data-ray x1="17.3" y1="10" x2="28.6" y2="16.5"></line>
+      <line data-ray x1="10" y1="17.3" x2="16.5" y2="28.6"></line>
+      <line data-ray x1="0" y1="20" x2="0" y2="33"></line>
+      <line data-ray x1="-10" y1="17.3" x2="-16.5" y2="28.6"></line>
+      <line data-ray x1="-17.3" y1="10" x2="-28.6" y2="16.5"></line>
+      <line data-ray x1="-20" y1="0" x2="-33" y2="0"></line>
+      <line data-ray x1="-17.3" y1="-10" x2="-28.6" y2="-16.5"></line>
+      <line data-ray x1="-10" y1="-17.3" x2="-16.5" y2="-28.6"></line>
+      <line data-ray x1="0" y1="-20" x2="0" y2="-33"></line>
+      <line data-ray x1="10" y1="-17.3" x2="16.5" y2="-28.6"></line>
+      <line data-ray x1="17.3" y1="-10" x2="28.6" y2="-16.5"></line>
+    </g>
+  </svg>
+  <img id="ps-prelogo" src="https://www.trisun.co.il/wp-content/uploads/2022/03/logo-transparent.d110a0.webp" alt="Trisun" style="height:clamp(44px,7vw,66px);width:auto;display:block">
+  <div style="width:min(240px,60vw);height:2px;background:var(--line);position:relative;overflow:hidden;border-radius:2px">
+    <div id="ps-preline" style="position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:left center"></div>
+  </div>
+  <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gray)">Project Sunrise · prepared for Trisun by IT-Geeks</div>
+</div>
+
+<div id="ps-dot" style="position:fixed;top:0;left:0;width:7px;height:7px;border-radius:50%;background:var(--orange);z-index:10001;pointer-events:none;display:none"></div>
+<div id="ps-ring" style="position:fixed;top:0;left:0;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(49,48,57,0.35);z-index:10000;pointer-events:none;display:none"></div>
+
+<div id="ps-prog" style="position:fixed;bottom:26px;right:26px;z-index:60;width:78px;height:78px;pointer-events:none" aria-hidden="true">
+  <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
+    <line x1="2" y1="72" x2="30" y2="72" stroke="var(--line-2)" stroke-width="1.5"></line>
+    <path d="M8,72 A64,64 0 0 1 72,8" stroke="var(--line-2)" stroke-width="2" stroke-linecap="round"></path>
+    <path id="ps-prog-arc" d="M8,72 A64,64 0 0 1 72,8" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round"></path>
+    <circle id="ps-prog-dot" cx="8" cy="72" r="5.5" fill="var(--orange)"></circle>
+    <circle id="ps-prog-dot-glow" cx="8" cy="72" r="11" fill="var(--orange)" opacity="0.18"></circle>
+  </svg>
+</div>
+
+<header id="ps-nav" style="position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:26px var(--pad-x);transition:transform .55s var(--ease-out),padding .4s ease,background .4s ease,box-shadow .4s ease">
+  <a href="#hero" data-nav style="display:flex;align-items:center;gap:10px">
+    <img src="https://www.trisun.co.il/wp-content/uploads/2022/03/logo-transparent.d110a0.webp" alt="Trisun" style="height:36px;width:auto;display:block">
+  </a>
+  <nav id="ps-nav-links" style="display:flex;align-items:center;gap:38px;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--slate)">
+    <a href="#flow" data-nav data-cursor>The flow</a>
+    <a href="#architecture" data-nav data-cursor>Architecture</a>
+    <a href="#roadmap" data-nav data-cursor>Roadmap</a>
+  </nav>
+  <button id="ps-burger" aria-label="Open menu" style="display:none;flex-direction:column;gap:5px;background:none;border:0;cursor:pointer;padding:8px">
+    <span style="display:block;width:24px;height:2px;background:var(--slate)"></span>
+    <span style="display:block;width:24px;height:2px;background:var(--slate)"></span>
+  </button>
+</header>
+
+<div id="ps-menu" style="position:fixed;inset:0;z-index:199;background:var(--cream);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:var(--pad-x);transform:translateY(-100%);transition:transform .6s var(--ease-out);visibility:hidden">
+  <a href="#flow" data-nav data-menu-link style="font-family:var(--disp);font-weight:600;font-size:clamp(2rem,9vw,3.4rem);color:var(--slate)">The flow</a>
+  <a href="#architecture" data-nav data-menu-link style="font-family:var(--disp);font-weight:600;font-size:clamp(2rem,9vw,3.4rem);color:var(--slate)">Architecture</a>
+  <a href="#roadmap" data-nav data-menu-link style="font-family:var(--disp);font-weight:600;font-size:clamp(2rem,9vw,3.4rem);color:var(--slate)">Roadmap</a>
+</div>
+
+<main>
+  <section id="hero" style="min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:clamp(7rem,15vh,11rem) var(--pad-x) var(--sec-y)">
+    <div data-hero-grid style="max-width:var(--maxw);margin:0 auto;width:100%;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,0.68fr);gap:clamp(2rem,5vw,5rem);align-items:center">
+      <div>
+        <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:clamp(1.4rem,3vh,2.2rem)">
+          <span style="width:30px;height:2px;background:var(--orange);display:block"></span>01 — Project Sunrise
+        </div>
+        <h1 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-display);line-height:1.05;letter-spacing:-0.02em;color:var(--slate)">An autonomous-grade B2B engine for sourcing the world's <em style="font-style:normal;color:var(--orange-ink);background:linear-gradient(var(--orange),var(--orange)) left bottom/100% 0.07em no-repeat;padding-bottom:0.07em">raw materials</em>.</h1>
+        <p data-reveal style="font-size:var(--fs-lead);color:var(--gray);max-width:34ch;margin-top:clamp(1.6rem,3.5vh,2.4rem);line-height:1.5">Built on Shopify Plus, in two deliberate phases — automated where it helps, human where it matters.</p>
+        <div data-reveal style="display:flex;flex-wrap:wrap;align-items:center;gap:28px;margin-top:clamp(2rem,4vh,2.8rem)">
+          <a href="#context" data-nav data-cursor data-magnetic style="display:inline-flex;align-items:center;gap:12px;background:var(--orange);color:var(--charcoal);font-weight:600;padding:16px 28px;border-radius:46px;font-size:1rem;box-shadow:0 18px 40px -22px rgba(251,173,24,0.9)">Explore the build <span style="font-family:var(--mono)">↓</span></a>
+          <div style="font-family:var(--mono);font-size:0.78rem;letter-spacing:0.04em;color:var(--gray);line-height:1.5;border-left:2px solid var(--line);padding-left:16px">Sourced across <strong style="color:var(--slate)">67 countries</strong><br>19 reached in the six-month pilot</div>
+        </div>
+      </div>
+      <div data-hero-art style="position:relative;width:100%;aspect-ratio:4/5">
+        <div data-hero-sun style="position:absolute;inset:-22% -14% 8% -14%;background:radial-gradient(58% 52% at 62% 34%, rgba(253,198,90,0.6), rgba(251,173,24,0.16) 46%, transparent 72%);filter:blur(4px);z-index:0"></div>
+        <svg data-hero-rays width="200" height="200" viewBox="-40 -40 80 80" style="position:absolute;top:-9%;right:-6%;width:48%;height:auto;z-index:1;overflow:visible">
+          <g style="animation:ps-spin 140s linear infinite;transform-origin:center" stroke="var(--orange-soft)" stroke-width="2" stroke-linecap="round" opacity="0.85">
+            <line x1="22" y1="0" x2="34" y2="0"></line><line x1="19" y1="11" x2="29.5" y2="17"></line><line x1="11" y1="19" x2="17" y2="29.5"></line><line x1="0" y1="22" x2="0" y2="34"></line><line x1="-11" y1="19" x2="-17" y2="29.5"></line><line x1="-19" y1="11" x2="-29.5" y2="17"></line><line x1="-22" y1="0" x2="-34" y2="0"></line><line x1="-19" y1="-11" x2="-29.5" y2="-17"></line><line x1="-11" y1="-19" x2="-17" y2="-29.5"></line><line x1="0" y1="-22" x2="0" y2="-34"></line><line x1="11" y1="-19" x2="17" y2="-29.5"></line><line x1="19" y1="-11" x2="29.5" y2="-17"></line>
+          </g>
+          <circle r="16" fill="var(--orange)"></circle>
+        </svg>
+        <div data-hero-frame style="position:absolute;inset:0;border-radius:24px;overflow:hidden;z-index:2;box-shadow:0 36px 90px -44px rgba(49,48,57,0.5);border:1px solid var(--line);background:var(--white)">
+          <img src="https://www.trisun.co.il/wp-content/uploads/2022/03/banner-img.d110a0.webp" alt="Trisun raw materials sourcing" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">
+        </div>
+      </div>
+    </div>
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:-1px;width:100%;height:64px;z-index:1" aria-hidden="true"><path d="M0,46 C360,8 1080,8 1440,46 L1440,71 L0,71 Z" fill="var(--cream)"></path><path d="M0,46 C360,8 1080,8 1440,46" fill="none" stroke="var(--line)" stroke-width="1"></path></svg>
+  </section>
+
+  <section id="context" style="padding:var(--sec-y) var(--pad-x);position:relative">
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-grid="2" style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);gap:clamp(2.5rem,6vw,6rem);align-items:start">
+        <div>
+          <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.8rem">
+            <span style="width:30px;height:2px;background:var(--orange);display:block"></span>02 — The opportunity
+          </div>
+          <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.04;letter-spacing:-0.015em;color:var(--slate);max-width:18ch">Thirty years of sourcing raw materials by relationships and trust. We turn that into a system.</h2>
+          <p data-reveal style="font-size:var(--fs-lead);color:var(--gray);max-width:48ch;margin-top:2rem;line-height:1.6">Trisun supplies the food, beverage, cosmetics, and home-care industries with raw materials from a global network of producers — holding no stock, orchestrating every shipment. The pilot store proved the demand, reaching 19 countries on its own. Project Sunrise builds the engine that runs the flow you already run, end to end.</p>
+        </div>
+        <div data-grid="2x2" data-stagger style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.4rem,2.5vw,2rem)">
+            <div style="font-family:var(--disp);font-weight:600;font-size:clamp(2.4rem,4vw,3.4rem);color:var(--slate);line-height:1"><span data-count="30">30</span>+</div>
+            <div style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);margin-top:10px">Years trading</div>
+          </div>
+          <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.4rem,2.5vw,2rem)">
+            <div style="font-family:var(--disp);font-weight:600;font-size:clamp(2.4rem,4vw,3.4rem);color:var(--slate);line-height:1"><span data-count="67">67</span></div>
+            <div style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);margin-top:10px">Countries sourced</div>
+          </div>
+          <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.4rem,2.5vw,2rem)">
+            <div style="font-family:var(--disp);font-weight:600;font-size:clamp(2.4rem,4vw,3.4rem);color:var(--orange-ink);line-height:1"><span data-count="19">19</span></div>
+            <div style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);margin-top:10px">Reached in the pilot</div>
+          </div>
+          <div data-reveal style="background:var(--slate);border:1px solid var(--slate);border-radius:18px;padding:clamp(1.4rem,2.5vw,2rem);display:flex;align-items:flex-end">
+            <div style="font-family:var(--disp);font-weight:500;font-size:clamp(1.1rem,1.7vw,1.4rem);color:var(--cream);line-height:1.2">Food · Cosmetics · Home care</div>
+          </div>
+        </div>
+      </div>
+      <div data-reveal style="margin-top:clamp(3.5rem,7vh,6rem);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 0;overflow:hidden;position:relative">
+        <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gray);margin-bottom:18px">Trusted by buyers like</div>
+        <div data-marquee-wrap style="overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)">
+          <div data-marquee data-speed="42" style="display:flex;align-items:center;gap:16px;width:max-content">
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/5.d110a0.webp" alt="Coca-Cola" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/4-1.d110a0.webp" alt="Pepsi" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/2.d110a0.webp" alt="Domino's" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/3-1.d110a0.webp" alt="Pizza Hut" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/6.d110a0.webp" alt="Dole" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/11.d110a0.webp" alt="Del Monte" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/9.d110a0.webp" alt="Döhler" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/7.d110a0.webp" alt="Turpaz" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/12.d110a0.webp" alt="Caldic" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/13.d110a0.webp" alt="C-Vista" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/10.d110a0.webp" alt="Oyama" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/15.d110a0.webp" alt="Cedarome" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/16.d110a0.webp" alt="Citrus Alliea" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/17.d110a0.webp" alt="O3 Oils" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/18.d110a0.webp" alt="Teubes" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/19.d110a0.webp" alt="MCI Miritz Citrus" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/5.d110a0.webp" alt="Coca-Cola" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/4-1.d110a0.webp" alt="Pepsi" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/2.d110a0.webp" alt="Domino's" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/3-1.d110a0.webp" alt="Pizza Hut" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/6.d110a0.webp" alt="Dole" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/11.d110a0.webp" alt="Del Monte" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/9.d110a0.webp" alt="Döhler" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/7.d110a0.webp" alt="Turpaz" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/12.d110a0.webp" alt="Caldic" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/13.d110a0.webp" alt="C-Vista" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/10.d110a0.webp" alt="Oyama" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/15.d110a0.webp" alt="Cedarome" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/16.d110a0.webp" alt="Citrus Alliea" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/17.d110a0.webp" alt="O3 Oils" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/18.d110a0.webp" alt="Teubes" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+            <div style="flex:0 0 auto;width:188px;height:104px;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:18px"><img src="https://www.trisun.co.il/wp-content/uploads/2022/05/19.d110a0.webp" alt="MCI Miritz Citrus" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="materials" style="background:var(--cream);position:relative">
+    <div style="position:relative;width:100%;height:clamp(280px,44vh,520px);overflow:hidden">
+      <img src="https://www.trisun.co.il/wp-content/uploads/2022/03/banner-img.d110a0.webp" alt="Trisun raw materials sourcing" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block">
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(38,38,38,0.18),rgba(38,38,38,0.66))"></div>
+      <div style="position:absolute;left:0;right:0;bottom:0">
+        <div style="max-width:var(--maxw);margin:0 auto;padding:clamp(2rem,5vw,3.5rem) var(--pad-x)">
+          <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--orange-soft);margin-bottom:1.2rem">
+            <span style="width:30px;height:2px;background:var(--orange);display:block"></span>The launch catalog
+          </div>
+          <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--cream);max-width:20ch">Two categories at launch — citrus oils and botanical extracts.</h2>
+        </div>
+      </div>
+    </div>
+    <div style="max-width:var(--maxw);margin:0 auto;padding:clamp(3rem,6vh,5rem) var(--pad-x)">
+      <div data-stagger style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:clamp(1rem,2vw,1.6rem)">
+        <figure data-reveal style="margin:0">
+          <div style="aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--white)"><img src="https://www.trisun.co.il/wp-content/uploads/2022/03/category-img-2.d110a0.webp" alt="Citrus oils" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block"></div>
+          <figcaption style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-top:14px">Citrus oils</figcaption>
+        </figure>
+        <figure data-reveal style="margin:0">
+          <div style="aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--white)"><img src="https://www.trisun.co.il/wp-content/uploads/2022/03/category-img-3.d110a0.webp" alt="Botanical extracts" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block"></div>
+          <figcaption style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-top:14px">Botanical extracts</figcaption>
+        </figure>
+        <figure data-reveal style="margin:0">
+          <div style="aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--white)"><img src="https://www.trisun.co.il/wp-content/uploads/2022/03/category-img-4.d110a0.webp" alt="Priced per kilogram" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block"></div>
+          <figcaption style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-top:14px">Per kilogram · documented</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="heard" style="padding:var(--sec-y) var(--pad-x);background:var(--cream);position:relative">
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.8rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>03 — What we heard
+      </div>
+      <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate);max-width:20ch">You told us how Trisun trades. Here is what we locked in.</h2>
+      <div id="heard-list" style="margin-top:clamp(2.5rem,5vh,4rem)">
+        <div data-stagger data-grid="2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div data-reveal style="display:flex;align-items:flex-start;gap:16px;padding:clamp(1.3rem,2vw,1.7rem);border-radius:16px;background:var(--white);border:1px solid var(--line);transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease" style-hover="transform:translateY(-5px);border-color:var(--orange-ink);box-shadow:0 22px 50px -34px rgba(49,48,57,0.4)">
+            <div style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path data-tick d="M5 12.5 L10 17.5 L19 7" stroke="var(--charcoal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            <p style="font-size:var(--fs-lead);color:var(--slate);line-height:1.5;padding-top:4px">Public catalog with <strong style="font-weight:600">EXW pricing</strong>; an approved account to transact.</p>
+          </div>
+          <div data-reveal style="display:flex;align-items:flex-start;gap:16px;padding:clamp(1.3rem,2vw,1.7rem);border-radius:16px;background:var(--white);border:1px solid var(--line);transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease" style-hover="transform:translateY(-5px);border-color:var(--orange-ink);box-shadow:0 22px 50px -34px rgba(49,48,57,0.4)">
+            <div style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path data-tick d="M5 12.5 L10 17.5 L19 7" stroke="var(--charcoal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            <p style="font-size:var(--fs-lead);color:var(--slate);line-height:1.5;padding-top:4px">The PO selects the <strong style="font-weight:600">Incoterm</strong>; the price is updated with logistics after sample approval.</p>
+          </div>
+          <div data-reveal style="display:flex;align-items:flex-start;gap:16px;padding:clamp(1.3rem,2vw,1.7rem);border-radius:16px;background:var(--white);border:1px solid var(--line);transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease" style-hover="transform:translateY(-5px);border-color:var(--orange-ink);box-shadow:0 22px 50px -34px rgba(49,48,57,0.4)">
+            <div style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path data-tick d="M5 12.5 L10 17.5 L19 7" stroke="var(--charcoal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            <p style="font-size:var(--fs-lead);color:var(--slate);line-height:1.5;padding-top:4px">Three ways to validate quality: a <strong style="font-weight:600">physical sample</strong>, a representative COA, or waive both.</p>
+          </div>
+          <div data-reveal style="display:flex;align-items:flex-start;gap:16px;padding:clamp(1.3rem,2vw,1.7rem);border-radius:16px;background:var(--white);border:1px solid var(--line);transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease" style-hover="transform:translateY(-5px);border-color:var(--orange-ink);box-shadow:0 22px 50px -34px rgba(49,48,57,0.4)">
+            <div style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path data-tick d="M5 12.5 L10 17.5 L19 7" stroke="var(--charcoal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            <p style="font-size:var(--fs-lead);color:var(--slate);line-height:1.5;padding-top:4px">Logistics is quoted <strong style="font-weight:600">after approval</strong>; the buyer can accept it or ship themselves.</p>
+          </div>
+          <div data-reveal style="display:flex;align-items:flex-start;gap:16px;padding:clamp(1.3rem,2vw,1.7rem);border-radius:16px;background:var(--white);border:1px solid var(--line);transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease" style-hover="transform:translateY(-5px);border-color:var(--orange-ink);box-shadow:0 22px 50px -34px rgba(49,48,57,0.4)">
+            <div style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path data-tick d="M5 12.5 L10 17.5 L19 7" stroke="var(--charcoal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            <p style="font-size:var(--fs-lead);color:var(--slate);line-height:1.5;padding-top:4px">Suppliers fulfil directly; <strong style="font-weight:600">each offer ships on its own</strong>.</p>
+          </div>
+          <div data-reveal style="display:flex;align-items:flex-start;gap:16px;padding:clamp(1.3rem,2vw,1.7rem);border-radius:16px;background:var(--white);border:1px solid var(--line);transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease" style-hover="transform:translateY(-5px);border-color:var(--orange-ink);box-shadow:0 22px 50px -34px rgba(49,48,57,0.4)">
+            <div style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path data-tick d="M5 12.5 L10 17.5 L19 7" stroke="var(--charcoal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            <p style="font-size:var(--fs-lead);color:var(--slate);line-height:1.5;padding-top:4px">Payments by PayPal, card, <strong style="font-weight:600">letter of credit</strong>, or bank transfer, in USD or EUR.</p>
+          </div>
+          <div data-reveal style="display:flex;align-items:flex-start;gap:16px;padding:clamp(1.3rem,2vw,1.7rem);border-radius:16px;background:var(--white);border:1px solid var(--line);transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease" style-hover="transform:translateY(-5px);border-color:var(--orange-ink);box-shadow:0 22px 50px -34px rgba(49,48,57,0.4)">
+            <div style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path data-tick d="M5 12.5 L10 17.5 L19 7" stroke="var(--charcoal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            <p style="font-size:var(--fs-lead);color:var(--slate);line-height:1.5;padding-top:4px">Availability is curated <strong style="font-weight:600">manually</strong>; English storefront; the pilot's look, refined.</p>
+          </div>
+          <div data-reveal style="display:flex;align-items:flex-start;gap:16px;padding:clamp(1.3rem,2vw,1.7rem);border-radius:16px;background:var(--white);border:1px solid var(--line);transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease" style-hover="transform:translateY(-5px);border-color:var(--orange-ink);box-shadow:0 22px 50px -34px rgba(49,48,57,0.4)">
+            <div style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path data-tick d="M5 12.5 L10 17.5 L19 7" stroke="var(--charcoal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            <p style="font-size:var(--fs-lead);color:var(--slate);line-height:1.5;padding-top:4px">Market access follows <strong style="font-weight:600">Israeli regulation</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="flow" style="background:var(--cream);position:relative;overflow:hidden">
+    <div id="flow-stage" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:clamp(5rem,11vh,9rem) 0;position:relative">
+      <div style="padding:0 var(--pad-x);max-width:var(--maxw);margin:0 auto;width:100%">
+        <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.6rem">
+          <span style="width:30px;height:2px;background:var(--orange);display:block"></span>04 — The buyer journey
+        </div>
+        <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate);max-width:22ch">From browsing to delivery, the way you described it.</h2>
+      </div>
+      <div id="flow-track-wrap" style="margin-top:clamp(2.5rem,6vh,4.5rem);position:relative">
+        <div id="flow-track" style="display:flex;align-items:flex-start;width:max-content;padding:0 var(--pad-x);position:relative">
+          <div id="flow-line" style="position:absolute;left:0;top:30px;height:2px;background:var(--line);z-index:0;width:100%"></div>
+          <div id="flow-line-fill" style="position:absolute;left:0;top:30px;height:2px;background:var(--orange);z-index:1;width:0"></div>
+          <div id="flow-token" style="position:absolute;top:30px;left:0;width:22px;height:22px;margin-left:-11px;margin-top:-11px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 6px var(--orange-wash),0 6px 16px -4px rgba(251,173,24,0.85);z-index:3;opacity:0;display:flex;align-items:center;justify-content:center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--charcoal)" stroke-width="2"><path d="M3 8 L12 3 L21 8 L12 13 Z"></path><path d="M3 8 V16 L12 21 L21 16 V8"></path></svg></div>
+
+          <div data-flow-step style="flex:0 0 auto;width:clamp(300px,40vw,440px);padding:0 clamp(1.2rem,2.4vw,2.2rem);opacity:1">
+            <div data-flow-node style="width:60px;height:60px;border-radius:50%;background:var(--white);border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);position:relative;z-index:2;transition:background .4s ease,border-color .4s ease,box-shadow .4s ease"><span style="color:var(--gray);font-size:0.9rem;transition:color .4s ease">01</span></div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-top:26px">Step 01 · EXW</div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:8px">Browse</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:12px;max-width:34ch">Public catalog. Every product shows its EXW price, minimum volume, specs, and documents.</p>
+          </div>
+
+          <div data-flow-step style="flex:0 0 auto;width:clamp(300px,40vw,440px);padding:0 clamp(1.2rem,2.4vw,2.2rem);opacity:1">
+            <div data-flow-node style="width:60px;height:60px;border-radius:50%;background:var(--white);border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);position:relative;z-index:2;transition:background .4s ease,border-color .4s ease,box-shadow .4s ease"><span style="color:var(--gray);font-size:0.9rem;transition:color .4s ease">02</span></div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-top:26px">Step 02 · Incoterm</div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:8px">PO + Incoterm</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:12px;max-width:36ch">The buyer raises a PO and picks an Incoterm. The amount is shown EXW — to be updated with logistics after sample approval.</p>
+          </div>
+
+          <div data-flow-step style="flex:0 0 auto;width:clamp(320px,42vw,470px);padding:0 clamp(1.2rem,2.4vw,2.2rem);opacity:1">
+            <div data-flow-node style="width:60px;height:60px;border-radius:50%;background:var(--white);border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);position:relative;z-index:2;transition:background .4s ease,border-color .4s ease,box-shadow .4s ease"><span style="color:var(--gray);font-size:0.9rem;transition:color .4s ease">03</span></div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-top:26px">Step 03 · QA</div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:8px">Sampling</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:12px;max-width:36ch">The buyer chooses a path: a physical sample, a representative COA, or waive both.</p>
+            <div data-flow-branch style="margin-top:18px;display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;align-items:center;gap:11px;font-size:0.84rem;color:var(--slate)"><span style="flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--orange-wash);border:1px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.74rem;color:var(--charcoal)">A</span>Physical sample — first one free</div>
+              <div style="display:flex;align-items:center;gap:11px;font-size:0.84rem;color:var(--slate)"><span style="flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--orange-wash);border:1px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.74rem;color:var(--charcoal)">B</span>Representative COA — per batch</div>
+              <div style="display:flex;align-items:center;gap:11px;font-size:0.84rem;color:var(--slate)"><span style="flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--orange-wash);border:1px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.74rem;color:var(--charcoal)">C</span>Waive — pay before shipment</div>
+            </div>
+          </div>
+
+          <div data-flow-step style="flex:0 0 auto;width:clamp(300px,40vw,440px);padding:0 clamp(1.2rem,2.4vw,2.2rem);opacity:1">
+            <div data-flow-node style="width:60px;height:60px;border-radius:50%;background:var(--white);border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);position:relative;z-index:2;transition:background .4s ease,border-color .4s ease,box-shadow .4s ease"><span style="color:var(--gray);font-size:0.9rem;transition:color .4s ease">04</span></div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-top:26px">Step 04 · POD</div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:8px">Approve</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:12px;max-width:34ch">Approval is on receipt — dated by the carrier's proof of delivery.</p>
+          </div>
+
+          <div data-flow-step style="flex:0 0 auto;width:clamp(300px,40vw,440px);padding:0 clamp(1.2rem,2.4vw,2.2rem);opacity:1">
+            <div data-flow-node style="width:60px;height:60px;border-radius:50%;background:var(--white);border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);position:relative;z-index:2;transition:background .4s ease,border-color .4s ease,box-shadow .4s ease"><span style="color:var(--gray);font-size:0.9rem;transition:color .4s ease">05</span></div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-top:26px">Step 05 · Landed</div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:8px">Logistics offer</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:12px;max-width:36ch">While sampling runs, we price the logistics for the chosen Incoterm and share the full landed offer.</p>
+          </div>
+
+          <div data-flow-step style="flex:0 0 auto;width:clamp(300px,40vw,440px);padding:0 clamp(1.2rem,2.4vw,2.2rem);opacity:1">
+            <div data-flow-node style="width:60px;height:60px;border-radius:50%;background:var(--white);border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);position:relative;z-index:2;transition:background .4s ease,border-color .4s ease,box-shadow .4s ease"><span style="color:var(--gray);font-size:0.9rem;transition:color .4s ease">06</span></div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-top:26px">Step 06 · Payment</div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:8px">Decide &amp; pay</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:12px;max-width:34ch">The buyer accepts the full offer or ships themselves, then pays.</p>
+          </div>
+
+          <div data-flow-step style="flex:0 0 auto;width:clamp(300px,40vw,440px);padding:0 clamp(1.2rem,2.4vw,2.2rem);opacity:1">
+            <div data-flow-node style="width:60px;height:60px;border-radius:50%;background:var(--white);border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);position:relative;z-index:2;transition:background .4s ease,border-color .4s ease,box-shadow .4s ease"><span style="color:var(--gray);font-size:0.9rem;transition:color .4s ease">07</span></div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-top:26px">Step 07 · Delivered</div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:8px">Fulfil</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:12px;max-width:36ch">Each offer ships from its supplier, with documents and tracking. Customs cleared means delivered.</p>
+          </div>
+        </div>
+      </div>
+      <div id="flow-hint" style="padding:0 var(--pad-x);max-width:var(--maxw);margin:clamp(1.6rem,3.5vh,2.6rem) auto 0;width:100%;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gray);display:flex;align-items:center;gap:12px">
+        <span>Scroll to follow the order</span><span style="color:var(--orange-ink);font-size:1rem">→</span>
+      </div>
+    </div>
+  </section>
+  <section id="sampling" style="padding:var(--sec-y) var(--pad-x);background:var(--cream);position:relative">
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.6rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>05 — How buyers validate quality
+      </div>
+      <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate);max-width:18ch">Three paths from PO to confidence.</h2>
+
+      <div style="margin-top:clamp(2.5rem,5vh,4rem)">
+        <div style="display:flex;justify-content:center">
+          <div style="display:inline-flex;align-items:center;gap:10px;background:var(--slate);color:var(--cream);padding:11px 22px;border-radius:40px;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase">PO raised · Incoterm set</div>
+        </div>
+        <svg id="sampling-fork" viewBox="0 0 100 56" preserveAspectRatio="none" style="width:100%;height:56px;margin-top:4px" aria-hidden="true">
+          <path data-fork-line d="M50,2 C50,38 16.6,18 16.6,54" fill="none" stroke="var(--line-2)" stroke-width="1.5" vector-effect="non-scaling-stroke"</path>
+          <path data-fork-line d="M50,2 L50,54" fill="none" stroke="var(--line-2)" stroke-width="1.5" vector-effect="non-scaling-stroke"</path>
+          <path data-fork-line d="M50,2 C50,38 83.3,18 83.3,54" fill="none" stroke="var(--line-2)" stroke-width="1.5" vector-effect="non-scaling-stroke"</path>
+        </svg>
+        <div data-stagger style="display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2vw,1.6rem)">
+          <div data-reveal data-sample-card="0" style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.6rem,2.5vw,2.2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);box-shadow:0 26px 60px -34px rgba(49,48,57,0.4)">
+            <div style="display:flex;align-items:center;gap:14px"><span style="flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--orange);color:var(--charcoal);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:600;font-size:1.2rem">A</span><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray)">Physical sample</div></div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:18px">Ship a sample</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:10px">A representative sample ships — the first one free, on us, by DHL. Approve or reject on receipt.</p>
+          </div>
+          <div data-reveal data-sample-card="1" style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.6rem,2.5vw,2.2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);box-shadow:0 26px 60px -34px rgba(49,48,57,0.4)">
+            <div style="display:flex;align-items:center;gap:14px"><span style="flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--orange);color:var(--charcoal);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:600;font-size:1.2rem">B</span><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray)">Representative COA</div></div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:18px">Certify the batch</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:10px">A certificate of analysis per relevant batch — enough to replace samples entirely for many buyers.</p>
+          </div>
+          <div data-reveal data-sample-card="2" style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.6rem,2.5vw,2.2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);box-shadow:0 26px 60px -34px rgba(49,48,57,0.4)">
+            <div style="display:flex;align-items:center;gap:14px"><span style="flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--orange);color:var(--charcoal);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:600;font-size:1.2rem">C</span><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray)">Waive both</div></div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:18px">Proceed straight to pay</h3>
+            <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:10px">Skip both and move straight to payment before shipment.</p>
+          </div>
+        </div>
+        <div data-reveal style="margin-top:clamp(1.8rem,3.5vh,2.6rem);display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gray)">
+          <span style="color:var(--slate)">Each path</span><span style="color:var(--orange-ink)">→</span><span>Approval</span><span style="color:var(--orange-ink)">→</span><span>Logistics offer</span><span style="color:var(--orange-ink)">→</span><span>Payment</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" style="padding:clamp(7rem,13vh,12rem) var(--pad-x) var(--sec-y);background:var(--charcoal);position:relative;overflow:hidden">
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="position:absolute;left:0;top:-1px;width:100%;height:64px;z-index:1" aria-hidden="true"><path d="M0,0 L1440,0 L1440,24 C1080,62 360,62 0,24 Z" fill="var(--cream)"></path></svg>
+    <div data-arch-glow style="position:absolute;top:-8%;left:50%;transform:translateX(-50%);width:min(900px,90%);height:520px;background:radial-gradient(50% 50% at 50% 30%, rgba(251,173,24,0.22), rgba(251,173,24,0.04) 45%, transparent 70%);z-index:0;pointer-events:none"></div>
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%;position:relative;z-index:2">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--orange-soft);margin-bottom:1.6rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>06 — The architecture · Phase 1
+      </div>
+      <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--cream);max-width:20ch">Shopify Plus at the core, integrated to OneView.</h2>
+      <p data-reveal style="font-size:var(--fs-lead);color:rgba(250,249,245,0.62);max-width:60ch;margin-top:1.4rem;line-height:1.55">The store is the source of truth for catalog, buyers, quotes, and orders. Finance flows into OneView.</p>
+
+      <div id="arch-stage" style="margin-top:clamp(3rem,6vh,5rem);position:relative;display:grid;grid-template-columns:1fr minmax(190px,250px) 1fr;gap:clamp(0.8rem,2vw,1.8rem);align-items:center">
+        <svg id="arch-svg" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible"></svg>
+        <div style="display:flex;flex-direction:column;gap:14px;z-index:1;position:relative">
+          <div data-arch-node data-static-show style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:15px 17px;transition:border-color .35s ease,background .35s ease" style-hover="border-color:var(--sky);background:rgba(58,141,194,0.14)"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">Storefront &amp; B2B</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">native B2B</div></div>
+          <div data-arch-node data-static-show style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:15px 17px;transition:border-color .35s ease,background .35s ease" style-hover="border-color:var(--sky);background:rgba(58,141,194,0.14)"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">Buyers &amp; KYB</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">accounts</div></div>
+          <div data-arch-node data-static-show style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:15px 17px;transition:border-color .35s ease,background .35s ease" style-hover="border-color:var(--sky);background:rgba(58,141,194,0.14)"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">Catalog &amp; docs</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">metafields + gated COA</div></div>
+        </div>
+
+        <div id="arch-hub" data-static-show style="position:relative;z-index:3;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 42%, var(--orange-soft), var(--orange) 58%, #e89a0f 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-shadow:0 0 0 10px rgba(251,173,24,0.12),0 30px 80px -30px rgba(251,173,24,0.7);margin:0 auto;width:100%">
+          <svg width="34" height="34" viewBox="-40 -40 80 80" style="overflow:visible;margin-bottom:8px"><circle r="13" fill="var(--charcoal)"></circle><g stroke="var(--charcoal)" stroke-width="4" stroke-linecap="round"><line x1="22" y1="0" x2="31" y2="0"></line><line x1="0" y1="22" x2="0" y2="31"></line><line x1="-22" y1="0" x2="-31" y2="0"></line><line x1="0" y1="-22" x2="0" y2="-31"></line><line x1="15.5" y1="15.5" x2="22" y2="22"></line><line x1="-15.5" y1="15.5" x2="-22" y2="22"></line><line x1="15.5" y1="-15.5" x2="22" y2="-22"></line><line x1="-15.5" y1="-15.5" x2="-22" y2="-22"></line></g></svg>
+          <div style="font-family:var(--disp);font-weight:600;font-size:clamp(1.1rem,1.6vw,1.4rem);color:var(--charcoal);line-height:1.05">Shopify Plus</div>
+          <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(38,38,38,0.7);margin-top:6px">master · source of truth</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;z-index:1;position:relative">
+          <div data-arch-node data-static-show style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:15px 17px;transition:border-color .35s ease,background .35s ease" style-hover="border-color:var(--sky);background:rgba(58,141,194,0.14)"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">Quote</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">draft orders</div></div>
+          <div data-arch-node data-static-show style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:15px 17px;transition:border-color .35s ease,background .35s ease" style-hover="border-color:var(--sky);background:rgba(58,141,194,0.14)"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">Sampling</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">workflow + Flow</div></div>
+          <div data-arch-node data-static-show style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:15px 17px;transition:border-color .35s ease,background .35s ease" style-hover="border-color:var(--sky);background:rgba(58,141,194,0.14)"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">Payments</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">PayPal + gateway · LC/wire</div></div>
+          <div data-arch-node data-static-show style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:15px 17px;transition:border-color .35s ease,background .35s ease" style-hover="border-color:var(--sky);background:rgba(58,141,194,0.14)"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">Orders</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">per-offer orchestration</div></div>
+        </div>
+      </div>
+
+      <div data-reveal style="margin-top:clamp(2rem,4vh,3.2rem);display:flex;flex-direction:column;align-items:center">
+        <div style="width:2px;height:42px;background:linear-gradient(180deg,var(--orange),rgba(58,141,194,0.5))"></div>
+        <div style="display:flex;align-items:center;gap:clamp(0.8rem,2vw,1.6rem);flex-wrap:wrap;justify-content:center">
+          <div data-arch-node data-static-show style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:15px 19px;text-align:center"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">Middleware</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">Admin API + webhooks</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <svg id="arch-mw-arrow" width="120" height="20" viewBox="0 0 120 20" style="overflow:visible"><line x1="2" y1="10" x2="108" y2="10" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"></line><path d="M104,5 L114,10 L104,15" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"></path><circle id="arch-mw-dot" cx="2" cy="10" r="3.5" fill="var(--orange)"></circle></svg>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--orange-soft)">finance · one-way</div>
+          </div>
+          <div data-arch-node data-static-show style="background:rgba(21,73,95,0.4);border:1px solid var(--teal);border-radius:14px;padding:15px 19px;text-align:center"><div style="font-family:var(--disp);font-weight:600;font-size:0.98rem;color:var(--cream)">OneView</div><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--sky);margin-top:6px">group accounting</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="modules" style="padding:var(--sec-y) var(--pad-x);background:var(--cream);position:relative">
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="position:absolute;left:0;top:-1px;width:100%;height:60px" aria-hidden="true"><path d="M0,0 L1440,0 L1440,20 C1080,56 360,56 0,20 Z" fill="var(--charcoal)"></path></svg>
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.6rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>07 — How each part is built
+      </div>
+      <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate);max-width:24ch">Built on capabilities that already exist — not plumbing invented from scratch.</h2>
+      <div data-stagger style="margin-top:clamp(2.5rem,5vh,4rem);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:clamp(1rem,1.6vw,1.4rem)">
+        <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.5rem,2.2vw,2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);background:var(--orange-wash);box-shadow:0 24px 56px -34px rgba(49,48,57,0.4)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 L5 3 H19 L21 8 M4 8 V20 H20 V8"></path><path d="M4 8 H20"></path></svg>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:16px">Storefront &amp; B2B</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.5;margin-top:8px">Company accounts, custom catalogs, price lists, volume rules.</p>
+          <div style="display:inline-block;margin-top:16px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--charcoal);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 10px">Shopify Plus native B2B</div>
+        </div>
+        <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.5rem,2.2vw,2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);background:var(--orange-wash);box-shadow:0 24px 56px -34px rgba(49,48,57,0.4)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13 L11 20 L20 11 V4 H13 Z"></path><circle cx="15.5" cy="8.5" r="1.2"></circle></svg>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:16px">Pricing &amp; quote</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.5;margin-top:8px">EXW base price; the draft order becomes the live quote.</p>
+          <div style="display:inline-block;margin-top:16px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--charcoal);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 10px">Draft orders + invoices</div>
+        </div>
+        <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.5rem,2.2vw,2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);background:var(--orange-wash);box-shadow:0 24px 56px -34px rgba(49,48,57,0.4)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 H15 M10 3 V9 L6 19 A2 2 0 0 0 8 21 H16 A2 2 0 0 0 18 19 L14 9 V3"></path><path d="M7.5 15 H16.5"></path></svg>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:16px">Sampling &amp; QA</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.5;margin-top:8px">Three paths, the free-first-sample rule, approve-on-receipt.</p>
+          <div style="display:inline-block;margin-top:16px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--charcoal);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 10px">Custom workflow + Flow</div>
+        </div>
+        <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.5rem,2.2vw,2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);background:var(--orange-wash);box-shadow:0 24px 56px -34px rgba(49,48,57,0.4)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M3 10 H21 M7 14.5 H11"></path></svg>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:16px">Payments</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.5;margin-top:8px">PayPal and cards online; letters of credit and transfers offline.</p>
+          <div style="display:inline-block;margin-top:16px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--charcoal);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 10px">PayPal + gateway</div>
+        </div>
+        <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.5rem,2.2vw,2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);background:var(--orange-wash);box-shadow:0 24px 56px -34px rgba(49,48,57,0.4)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L18 7 V21 H6 Z M14 3 V7 H18 M9 12 H15 M9 16 H14"></path></svg>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:16px">Documents</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.5;margin-top:8px">The supplier's shipment documents and Trisun's invoice, shown to the buyer.</p>
+          <div style="display:inline-block;margin-top:16px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--charcoal);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 10px">Metafields + visibility rules</div>
+        </div>
+        <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.5rem,2.2vw,2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);background:var(--orange-wash);box-shadow:0 24px 56px -34px rgba(49,48,57,0.4)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7 H14 V16 H3 Z M14 10 H18 L21 13 V16 H14"></path><circle cx="7" cy="18" r="1.6"></circle><circle cx="17" cy="18" r="1.6"></circle></svg>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:16px">Fulfilment</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.5;margin-top:8px">Suppliers drop-ship; each offer ships and tracks on its own.</p>
+          <div style="display:inline-block;margin-top:16px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--charcoal);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 10px">Per-offer · POD</div>
+        </div>
+        <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.5rem,2.2vw,2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);background:var(--orange-wash);box-shadow:0 24px 56px -34px rgba(49,48,57,0.4)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12 H15 M9 8 A4 4 0 0 0 9 16 H10 M15 8 A4 4 0 0 1 15 16 H14"></path></svg>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:16px">Integration</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.5;margin-top:8px">A middleware layer connects the store to OneView.</p>
+          <div style="display:inline-block;margin-top:16px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--charcoal);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 10px">Admin API + webhooks</div>
+        </div>
+        <div data-reveal style="background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(1.5rem,2.2vw,2rem);transition:transform .4s var(--ease-out),border-color .4s ease,box-shadow .4s ease" style-hover="transform:translateY(-6px);border-color:var(--orange-ink);background:var(--orange-wash);box-shadow:0 24px 56px -34px rgba(49,48,57,0.4)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L20 6 V11 C20 16 16 20 12 21 C8 20 4 16 4 11 V6 Z M9 12 L11 14 L15 9.5"></path></svg>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:16px">Compliance</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.5;margin-top:8px">Geo-controls and restricted markets per Israeli regulation.</p>
+          <div style="display:inline-block;margin-top:16px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--charcoal);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 10px">Markets + screening</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap" style="padding:clamp(7rem,13vh,12rem) var(--pad-x) var(--sec-y);background:var(--slate);position:relative;overflow:hidden">
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="position:absolute;left:0;top:-1px;width:100%;height:60px;z-index:1" aria-hidden="true"><path d="M0,0 L1440,0 L1440,20 C1080,56 360,56 0,20 Z" fill="var(--cream)"></path></svg>
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%;position:relative;z-index:2">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--orange-soft);margin-bottom:1.6rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>08 — Built in two phases
+      </div>
+      <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--cream);max-width:22ch">Launch on Shopify now. Move to OneView when you're ready.</h2>
+
+      <div id="rm-toggle" data-reveal style="margin-top:2.4rem;display:inline-flex;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:46px;padding:5px">
+        <button data-phase="1" data-cursor style="border:0;cursor:pointer;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;padding:11px 22px;border-radius:40px;background:var(--orange);color:var(--charcoal);transition:background .35s ease,color .35s ease">Phase 1 — Now</button>
+        <button data-phase="2" data-cursor style="border:0;cursor:pointer;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;padding:11px 22px;border-radius:40px;background:transparent;color:rgba(250,249,245,0.7);transition:background .35s ease,color .35s ease">Phase 2 — Next</button>
+      </div>
+
+      <div id="rm-diagram" data-reveal style="margin-top:clamp(2.5rem,5vh,4rem);position:relative;max-width:780px">
+        <div id="rm-crown" style="position:absolute;top:-14px;left:23%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;transition:left .7s var(--ease-out);z-index:3">
+          <svg width="26" height="26" viewBox="-40 -40 80 80" style="overflow:visible"><circle r="12" fill="var(--orange)"></circle><g stroke="var(--orange)" stroke-width="5" stroke-linecap="round"><line x1="20" y1="0" x2="30" y2="0"></line><line x1="0" y1="20" x2="0" y2="30"></line><line x1="-20" y1="0" x2="-30" y2="0"></line><line x1="0" y1="-20" x2="0" y2="-30"></line></g></svg>
+          <span style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-soft)">Master</span>
+        </div>
+        <div style="display:flex;align-items:stretch;gap:0;margin-top:34px">
+          <div id="rm-shopify" style="flex:1;background:rgba(251,173,24,0.12);border:1.5px solid var(--orange);border-radius:16px;padding:clamp(1.4rem,2.5vw,2rem);text-align:center;transition:border-color .5s ease,background .5s ease">
+            <div style="font-family:var(--disp);font-weight:600;font-size:clamp(1.1rem,1.7vw,1.5rem);color:var(--cream)">Shopify Plus</div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(250,249,245,0.6);margin-top:6px">storefront + commerce</div>
+          </div>
+          <div style="flex:0 0 auto;width:clamp(110px,16vw,160px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div id="rm-arrow-one" style="transition:opacity .4s ease">
+              <svg width="90" height="24" viewBox="0 0 90 24" style="overflow:visible"><line x1="4" y1="12" x2="78" y2="12" stroke="var(--orange)" stroke-width="1.5"></line><path d="M74,7 L84,12 L74,17" fill="none" stroke="var(--orange)" stroke-width="1.5"></path></svg>
+            </div>
+            <div id="rm-arrow-two" style="position:absolute;opacity:0;transition:opacity .4s ease">
+              <svg width="90" height="24" viewBox="0 0 90 24" style="overflow:visible"><line x1="6" y1="12" x2="84" y2="12" stroke="var(--sky)" stroke-width="1.5"></line><path d="M80,7 L88,12 L80,17" fill="none" stroke="var(--sky)" stroke-width="1.5"></path><path d="M10,7 L2,12 L10,17" fill="none" stroke="var(--sky)" stroke-width="1.5"></path></svg>
+            </div>
+            <div id="rm-arrow-label" style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--orange-soft);margin-top:8px;text-align:center">finance<br>one-way</div>
+          </div>
+          <div id="rm-oneview" style="flex:1;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.16);border-radius:16px;padding:clamp(1.4rem,2.5vw,2rem);text-align:center;transition:border-color .5s ease,background .5s ease">
+            <div style="font-family:var(--disp);font-weight:600;font-size:clamp(1.1rem,1.7vw,1.5rem);color:var(--cream)">OneView</div>
+            <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(250,249,245,0.6);margin-top:6px">group ERP</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="position:relative;margin-top:clamp(2rem,4vh,3rem);max-width:780px;min-height:96px">
+        <p id="rm-desc-1" style="font-size:var(--fs-lead);color:rgba(250,249,245,0.78);line-height:1.55;transition:opacity .4s ease">Shopify Plus is the master system. OneView receives finance, one way. You go live without waiting on a deep ERP build.</p>
+        <p id="rm-desc-2" style="position:absolute;top:0;left:0;opacity:0;font-size:var(--fs-lead);color:rgba(250,249,245,0.78);line-height:1.55;transition:opacity .4s ease">OneView becomes the master, syncing both ways with the store — exactly the direction you intend as the group standardizes.</p>
+      </div>
+
+      <div data-reveal style="margin-top:clamp(2.5rem,5vh,4rem);border-top:1px solid rgba(255,255,255,0.12);padding-top:clamp(2rem,4vh,3rem)">
+        <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-soft);margin-bottom:16px">Shared · built once · carried across both phases</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <span data-shared-chip style="font-family:var(--mono);font-size:0.74rem;color:var(--cream);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:40px;padding:8px 16px">Storefront</span>
+          <span data-shared-chip style="font-family:var(--mono);font-size:0.74rem;color:var(--cream);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:40px;padding:8px 16px">Catalog</span>
+          <span data-shared-chip style="font-family:var(--mono);font-size:0.74rem;color:var(--cream);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:40px;padding:8px 16px">Accounts</span>
+          <span data-shared-chip style="font-family:var(--mono);font-size:0.74rem;color:var(--cream);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:40px;padding:8px 16px">Sampling</span>
+          <span data-shared-chip style="font-family:var(--mono);font-size:0.74rem;color:var(--cream);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:40px;padding:8px 16px">Compliance</span>
+          <span data-shared-chip style="font-family:var(--mono);font-size:0.74rem;color:var(--cream);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:40px;padding:8px 16px">Payments</span>
+        </div>
+        <p data-reveal style="font-size:var(--fs-body);color:rgba(250,249,245,0.55);line-height:1.55;margin-top:22px;max-width:62ch">The OneView decision never blocks the build. OneView integration is a custom build, coordinated with ONE Technologies; we scope it with their team.</p>
+      </div>
+    </div>
+  </section>
+  <section id="payments" style="padding:var(--sec-y) var(--pad-x);background:var(--white);position:relative">
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="position:absolute;left:0;top:-1px;width:100%;height:60px" aria-hidden="true"><path d="M0,0 L1440,0 L1440,20 C1080,56 360,56 0,20 Z" fill="var(--slate)"></path></svg>
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.6rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>09 — Designed for the reality
+      </div>
+      <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate);max-width:22ch">We built for how cross-border trade actually pays and ships.</h2>
+      <div data-grid="2" style="margin-top:clamp(2.5rem,5vh,4rem);display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.4rem,3vw,2.4rem)">
+        <div data-reveal style="background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:clamp(1.8rem,3vw,2.6rem)">
+          <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-bottom:8px">Payments · Israel entity</div>
+          <p style="font-size:var(--fs-body);color:var(--slate);line-height:1.55;margin-bottom:22px">As an Israel-registered entity, the right stack is a trade-grade one:</p>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--orange)"></span><span style="font-size:var(--fs-body);color:var(--slate)">PayPal</span></div>
+            <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--orange)"></span><span style="font-size:var(--fs-body);color:var(--slate)">Cards via a dedicated gateway</span></div>
+            <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--orange)"></span><span style="font-size:var(--fs-body);color:var(--slate)">Letters of credit</span></div>
+            <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--orange)"></span><span style="font-size:var(--fs-body);color:var(--slate)">Bank transfer against invoice</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:16px 0 0"><span style="font-family:var(--mono);font-size:0.74rem;color:var(--charcoal);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:7px 13px">USD</span><span style="font-family:var(--mono);font-size:0.74rem;color:var(--charcoal);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:7px 13px">EUR</span></div>
+          </div>
+        </div>
+        <div data-reveal style="background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:clamp(1.8rem,3vw,2.6rem)">
+          <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-ink);margin-bottom:8px">Compliance · controls</div>
+          <p style="font-size:var(--fs-body);color:var(--slate);line-height:1.55;margin-bottom:22px">Access is controlled at the right layer:</p>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--sky)"></span><span style="font-size:var(--fs-body);color:var(--slate)">Geo-controls on the storefront</span></div>
+            
+            <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--sky)"></span><span style="font-size:var(--fs-body);color:var(--slate)">Restricted markets per Israeli regulation</span></div>
+            <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--sky)"></span><span style="font-size:var(--fs-body);color:var(--slate)">Hazardous-material flags on the product record</span></div>
+            <div style="padding-top:16px"><div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-bottom:9px">Blocked markets</div><div style="display:flex;flex-wrap:wrap;gap:7px">
+              <span style="font-family:var(--mono);font-size:0.72rem;color:var(--slate);background:var(--white);border:1px solid var(--line);border-radius:7px;padding:6px 11px">IR</span>
+              <span style="font-family:var(--mono);font-size:0.72rem;color:var(--slate);background:var(--white);border:1px solid var(--line);border-radius:7px;padding:6px 11px">YE</span>
+              <span style="font-family:var(--mono);font-size:0.72rem;color:var(--slate);background:var(--white);border:1px solid var(--line);border-radius:7px;padding:6px 11px">SY</span>
+              <span style="font-family:var(--mono);font-size:0.72rem;color:var(--slate);background:var(--white);border:1px solid var(--line);border-radius:7px;padding:6px 11px">LB</span>
+              <span style="font-family:var(--mono);font-size:0.72rem;color:var(--slate);background:var(--white);border:1px solid var(--line);border-radius:7px;padding:6px 11px">IQ</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="documents" style="padding:var(--sec-y) var(--pad-x);background:var(--cream);position:relative">
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.6rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>10 — Documents, delivered your way
+      </div>
+      <div data-grid="2" style="display:grid;grid-template-columns:minmax(0,0.95fr) minmax(0,1.05fr);gap:clamp(2rem,5vw,5rem);align-items:center">
+        <div>
+          <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate);max-width:16ch">Every buyer gets exactly the document set you choose.</h2>
+          <p data-reveal style="font-size:var(--fs-lead);color:var(--gray);max-width:46ch;margin-top:1.6rem;line-height:1.55">Per shipment, the buyer receives the supplier's certificate of origin, packing list, bill of lading, and commercial invoice — alongside Trisun's own invoice.</p>
+        </div>
+        <div data-stagger style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center">
+          <div data-reveal style="flex:0 0 auto;width:150px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 18px 44px -30px rgba(49,48,57,0.4)" style-hover="transform:translateY(-7px)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--gray)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L18 7 V21 H6 Z M14 3 V7 H18 M9 12 H15 M9 16 H13"></path></svg>
+            <div style="font-family:var(--disp);font-weight:600;font-size:0.95rem;color:var(--slate);margin-top:14px">Certificate of origin</div>
+          </div>
+          <div data-reveal style="flex:0 0 auto;width:150px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 18px 44px -30px rgba(49,48,57,0.4)" style-hover="transform:translateY(-7px)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--gray)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L18 7 V21 H6 Z M14 3 V7 H18 M9 12 H15 M9 16 H13"></path></svg>
+            <div style="font-family:var(--disp);font-weight:600;font-size:0.95rem;color:var(--slate);margin-top:14px">Packing list</div>
+          </div>
+          <div data-reveal style="flex:0 0 auto;width:150px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 18px 44px -30px rgba(49,48,57,0.4)" style-hover="transform:translateY(-7px)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--gray)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L18 7 V21 H6 Z M14 3 V7 H18 M9 12 H15 M9 16 H13"></path></svg>
+            <div style="font-family:var(--disp);font-weight:600;font-size:0.95rem;color:var(--slate);margin-top:14px">Bill of lading</div>
+          </div>
+          <div data-reveal style="flex:0 0 auto;width:150px;background:var(--white);border:1.5px solid var(--orange);border-radius:14px;padding:18px;box-shadow:0 22px 50px -28px rgba(251,173,24,0.6);position:relative" style-hover="transform:translateY(-7px)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L18 7 V21 H6 Z M14 3 V7 H18 M9 12 H15 M9 16 H13"></path></svg>
+            <div style="font-family:var(--disp);font-weight:600;font-size:0.95rem;color:var(--slate);margin-top:14px">Trisun's invoice</div>
+            <div style="position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="-40 -40 80 80"><circle r="13" fill="var(--charcoal)"></circle><g stroke="var(--charcoal)" stroke-width="6" stroke-linecap="round"><line x1="22" y1="0" x2="30" y2="0"></line><line x1="0" y1="22" x2="0" y2="30"></line><line x1="-22" y1="0" x2="-30" y2="0"></line><line x1="0" y1="-22" x2="0" y2="-30"></line></g></svg></div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="derisk" style="padding:var(--sec-y) var(--pad-x);background:var(--white);position:relative">
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.6rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>11 — Why this is safe to build
+      </div>
+      <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate);max-width:16ch">Rigor is what makes it low-risk.</h2>
+      <div id="derisk-grid" data-stagger style="margin-top:clamp(2.5rem,5vh,4rem);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:clamp(1.4rem,2.5vw,2rem);position:relative">
+        <div data-reveal style="background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:clamp(1.8rem,3vw,2.6rem)">
+          <div style="font-family:var(--disp);font-weight:600;font-size:2.6rem;color:var(--orange-ink);line-height:1">01</div>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:14px">Proven foundations</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:10px">The core runs on Shopify Plus's native B2B, used by serious wholesalers — not bespoke plumbing.</p>
+        </div>
+        <div data-reveal style="background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:clamp(1.8rem,3vw,2.6rem)">
+          <div style="font-family:var(--disp);font-weight:600;font-size:2.6rem;color:var(--orange-ink);line-height:1">02</div>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:14px">Phased</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:10px">Launch on Shopify; adopt OneView as master when you're ready, with no rebuild.</p>
+        </div>
+        <div data-reveal style="background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:clamp(1.8rem,3vw,2.6rem)">
+          <div style="font-family:var(--disp);font-weight:600;font-size:2.6rem;color:var(--orange-ink);line-height:1">03</div>
+          <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:14px">Mostly shared</h3>
+          <p style="font-size:var(--fs-body);color:var(--gray);line-height:1.55;margin-top:10px">Most of the system is identical across both phases, so the OneView decision doesn't hold up the build.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="timeline" style="padding:var(--sec-y) var(--pad-x);background:var(--cream);position:relative">
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.6rem">
+        <span style="width:30px;height:2px;background:var(--orange);display:block"></span>12 — The path forward
+      </div>
+      <div data-reveal style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap">
+        <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate)">A clear path, in five steps.</h2>
+        <span style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);border:1px solid var(--line);border-radius:40px;padding:6px 14px">indicative</span>
+      </div>
+      <div id="tl-wrap" style="margin-top:clamp(3rem,6vh,5rem);position:relative">
+        <div style="position:absolute;left:9px;right:9px;top:9px;height:2px;background:var(--line)"></div>
+        <div id="tl-fill" style="position:absolute;left:9px;right:9px;top:9px;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left center"></div>
+        <div data-stagger style="display:flex;justify-content:space-between;gap:clamp(0.6rem,1.5vw,1.4rem);position:relative">
+          <div data-reveal data-tl-node style="flex:1;min-width:0">
+            <div style="width:18px;height:18px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px var(--orange-wash)"></div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:20px">Align</h3>
+            <p style="font-size:var(--fs-small);color:var(--gray);line-height:1.5;margin-top:8px">Confirm the flow and scope together.</p>
+          </div>
+          <div data-reveal data-tl-node style="flex:1;min-width:0">
+            <div style="width:18px;height:18px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px var(--orange-wash)"></div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:20px">Design</h3>
+            <p style="font-size:var(--fs-small);color:var(--gray);line-height:1.5;margin-top:8px">Storefront and the buyer journey.</p>
+          </div>
+          <div data-reveal data-tl-node style="flex:1;min-width:0">
+            <div style="width:18px;height:18px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px var(--orange-wash)"></div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:20px">Build</h3>
+            <p style="font-size:var(--fs-small);color:var(--gray);line-height:1.5;margin-top:8px">Core modules and integrations.</p>
+          </div>
+          <div data-reveal data-tl-node style="flex:1;min-width:0">
+            <div style="width:18px;height:18px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px var(--orange-wash)"></div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:20px">Launch</h3>
+            <p style="font-size:var(--fs-small);color:var(--gray);line-height:1.5;margin-top:8px">Pilot, then live.</p>
+          </div>
+          <div data-reveal data-tl-node style="flex:1;min-width:0">
+            <div style="width:18px;height:18px;border-radius:50%;background:var(--slate);box-shadow:0 0 0 5px rgba(49,48,57,0.08)"></div>
+            <h3 style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h3);color:var(--slate);margin-top:20px">Scale</h3>
+            <p style="font-size:var(--fs-small);color:var(--gray);line-height:1.5;margin-top:8px">Phase 2: OneView as master.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="aligning" style="padding:var(--sec-y) var(--pad-x);background:var(--white);position:relative">
+    <div style="max-width:var(--maxw);margin:0 auto;width:100%">
+      <div data-grid="2" style="display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:clamp(2rem,5vw,5rem);align-items:start">
+        <div>
+          <div data-reveal style="display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:0.18em;text-transform:uppercase;color:var(--charcoal);margin-bottom:1.6rem">
+            <span style="width:30px;height:2px;background:var(--orange);display:block"></span>13 — A few things we'll confirm together
+          </div>
+          <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-h1);line-height:1.05;letter-spacing:-0.015em;color:var(--slate);max-width:14ch">A short list we'll settle with you.</h2>
+        </div>
+        <div data-stagger style="display:flex;flex-direction:column;gap:14px">
+          <div data-reveal style="display:flex;align-items:center;gap:18px;background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:clamp(1.3rem,2vw,1.8rem)">
+            <span style="flex:0 0 auto;font-family:var(--mono);font-size:0.8rem;color:var(--orange-ink)">01</span>
+            <span style="font-size:var(--fs-lead);color:var(--slate)">Document delivery preferences</span>
+          </div>
+          <div data-reveal style="display:flex;align-items:center;gap:18px;background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:clamp(1.3rem,2vw,1.8rem)">
+            <span style="flex:0 0 auto;font-family:var(--mono);font-size:0.8rem;color:var(--orange-ink)">02</span>
+            <span style="font-size:var(--fs-lead);color:var(--slate)">OneView integration scope, with ONE Technologies</span>
+          </div>
+          <div data-reveal style="display:flex;align-items:center;gap:18px;background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:clamp(1.3rem,2vw,1.8rem)">
+            <span style="flex:0 0 auto;font-family:var(--mono);font-size:0.8rem;color:var(--orange-ink)">03</span>
+            <span style="font-size:var(--fs-lead);color:var(--slate)">Final payment-gateway selection</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="padding:clamp(8rem,16vh,14rem) var(--pad-x) clamp(6rem,10vh,9rem);background:var(--charcoal);position:relative;overflow:hidden;text-align:center">
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="position:absolute;left:0;top:-1px;width:100%;height:60px;z-index:1" aria-hidden="true"><path d="M0,0 L1440,0 L1440,20 C1080,56 360,56 0,20 Z" fill="var(--white)"></path></svg>
+    <div data-cta-glow style="position:absolute;top:-18%;left:50%;transform:translateX(-50%);width:min(960px,96%);height:560px;background:radial-gradient(50% 50% at 50% 32%, rgba(251,173,24,0.34), rgba(251,173,24,0.06) 46%, transparent 70%);z-index:0;pointer-events:none"></div>
+    <svg data-cta-sun width="150" height="150" viewBox="-40 -40 80 80" style="position:relative;z-index:2;margin:0 auto clamp(1.5rem,3vh,2.5rem);overflow:visible">
+      <g style="animation:ps-spin 150s linear infinite;transform-origin:center" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"><line x1="22" y1="0" x2="34" y2="0"></line><line x1="19" y1="11" x2="29.5" y2="17"></line><line x1="11" y1="19" x2="17" y2="29.5"></line><line x1="0" y1="22" x2="0" y2="34"></line><line x1="-11" y1="19" x2="-17" y2="29.5"></line><line x1="-19" y1="11" x2="-29.5" y2="17"></line><line x1="-22" y1="0" x2="-34" y2="0"></line><line x1="-19" y1="-11" x2="-29.5" y2="-17"></line><line x1="-11" y1="-19" x2="-17" y2="-29.5"></line><line x1="0" y1="-22" x2="0" y2="-34"></line><line x1="11" y1="-19" x2="17" y2="-29.5"></line><line x1="19" y1="-11" x2="29.5" y2="-17"></line></g>
+      <circle r="17" fill="var(--orange)"></circle>
+    </svg>
+    <div style="position:relative;z-index:2;max-width:900px;margin:0 auto">
+      <h2 data-split style="font-family:var(--disp);font-weight:600;font-size:var(--fs-display);line-height:0.98;letter-spacing:-0.02em;color:var(--cream)">Let's build the engine.</h2>
+      <p data-reveal style="font-size:var(--fs-lead);color:rgba(250,249,245,0.7);max-width:42ch;margin:1.8rem auto 0;line-height:1.5">Bring the flow you described to life — in two deliberate phases.</p>
+      <div data-reveal style="margin-top:clamp(2.2rem,4vh,3rem);display:flex;flex-direction:column;align-items:center;gap:24px">
+        <div style="font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(250,249,245,0.55)">matt@itgeeks.com · IT-Geeks · Shopify Plus Partner</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="ps-modal" role="dialog" aria-modal="true" aria-labelledby="ps-modal-title" aria-describedby="ps-modal-desc" hidden>
+    <div id="ps-modal-backdrop"></div>
+    <div id="ps-modal-panel">
+      <div id="ps-modal-head">
+        <div style="display:flex;align-items:flex-start;gap:15px;min-width:0">
+          <div id="ps-modal-icon" style="flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--orange-wash);display:flex;align-items:center;justify-content:center;color:var(--slate)"></div>
+          <div style="min-width:0">
+            <h2 id="ps-modal-title" style="font-family:var(--disp);font-weight:700;font-size:clamp(1.4rem,2.5vw,1.9rem);color:var(--slate);line-height:1.1"></h2>
+            <span id="ps-modal-chip" style="display:inline-block;margin-top:9px;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.08em;color:var(--charcoal);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:5px 10px"></span>
+          </div>
+        </div>
+        <button id="ps-modal-close" aria-label="Close" style="flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--white);cursor:pointer;font-size:1.5rem;line-height:1;color:var(--slate);display:flex;align-items:center;justify-content:center;transition:background .25s ease,border-color .25s ease">×</button>
+      </div>
+      <div id="ps-modal-body" data-lenis-prevent></div>
+    </div>
+  </div>
+
+  <footer id="ps-foot" style="padding:clamp(3rem,6vh,5rem) var(--pad-x);border-top:1px solid var(--line);background:var(--cream)">
+  <div style="max-width:var(--maxw);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gray)">
+    <span style="display:inline-flex;align-items:center;gap:10px;color:var(--slate)"><img src="https://www.trisun.co.il/wp-content/uploads/2022/03/logo-transparent.d110a0.webp" alt="Trisun" style="height:22px;width:auto;display:block"> Project Sunrise</span>
+    <span>Prepared by IT-Geeks · Shopify Plus Partner</span>
+    <a href="mailto:matt@itgeeks.com" data-cursor style="color:var(--orange-ink)">matt@itgeeks.com</a>
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:&quot;100%&quot;},&quot;customCursor&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;smoothScroll&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;showDocuments&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Content&quot;}}">
+class Component extends DCLogic {
+  componentDidMount(){
+    this.REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.opts = {
+      cursor: (this.props.customCursor ?? true) && !this.REDUCED,
+      smooth: (this.props.smoothScroll ?? true) && !this.REDUCED
+    };
+    window.__psMounts = (window.__psMounts || 0) + 1; this._mountN = window.__psMounts;
+    // Safety: never trap the user behind the preloader (force-hide regardless of state)
+    this._preTimer = setTimeout(() => this.hardHidePreloader(), 3000);
+    if (this.REDUCED) { this.bootReduced(); return; }
+    this.waitForLibs(0);
+  }
+  componentWillUnmount(){
+    try { this.lenis && this.lenis.destroy(); } catch(e){}
+    try { window.ScrollTrigger && ScrollTrigger.getAll().forEach(t => t.kill()); } catch(e){}
+    clearTimeout(this._preTimer);
+  }
+  componentDidUpdate(){
+    this.applyDocVisibility();
+    if (window.ScrollTrigger) { try { ScrollTrigger.refresh(); } catch(e){} }
+  }
+  $(s, r){ return (r || document).querySelector(s); }
+  $$(s, r){ return Array.from((r || document).querySelectorAll(s)); }
+
+  waitForLibs(n){
+    if (window.gsap && window.ScrollTrigger && window.SplitType){ this.initFull(); return; }
+    if (n > 45){ document.documentElement.setAttribute('data-motion','reduced'); this.bootReduced(); return; }
+    setTimeout(() => this.waitForLibs(n+1), 90);
+  }
+
+  bootReduced(){
+    document.documentElement.setAttribute('data-motion','reduced');
+    this.dismissPreloader();
+    // Gentle fade for reveal blocks if IO available; otherwise everything is already visible.
+    if ('IntersectionObserver' in window){
+      const io = new IntersectionObserver((es) => {
+        es.forEach(e => { if (e.isIntersecting){ e.target.style.transition='opacity .6s ease'; e.target.style.opacity='1'; io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      this.$$('[data-reveal]').forEach(el => { el.style.opacity='0'; io.observe(el); });
+    }
+    // interactions still work without animation
+    this.wireNav();
+    this.wireRoadmapToggle();
+    this.applyDocVisibility();
+    this.initModuleCards();
+    // static architecture connectors (no animation) once layout settles
+    setTimeout(() => { try { if (window.innerWidth > 860) this.drawArch(); } catch(e){} }, 450);
+  }
+
+  hardHidePreloader(){
+    const p = this.$('#ps-pre');
+    if (p && !p.dataset.gone){ p.dataset.gone = '1'; p.style.display = 'none'; }
+    if (!this.REDUCED) this.heroIn();
+  }
+  forceStatic(){
+    if (this._forcedStatic) return; this._forcedStatic = true; this._heroDone = true;
+    document.documentElement.setAttribute('data-motion','static');
+    const p = this.$('#ps-pre'); if (p){ p.style.display='none'; p.dataset.gone='1'; }
+    this.$$('[data-reveal]').forEach(e => { e.style.opacity='1'; e.style.transform='none'; });
+    this.$$('[data-split]').forEach(h => { h.style.opacity='1'; });
+    const heroH1 = this.$('#hero h1'); if (heroH1){ heroH1.style.opacity='1'; this.$$('.line, .line span', heroH1).forEach(s => { s.style.transform='none'; }); }
+    const hf = this.$('#hero [data-hero-frame]'); if (hf) hf.style.clipPath='none';
+    this.$$('#hero [data-hero-sun],#hero [data-hero-rays]').forEach(e => { e.style.opacity='1'; e.style.transform='none'; });
+    this.$$('[data-flow-step]').forEach(c => c.style.opacity='1');
+    const branch = this.$('[data-flow-branch]'); if (branch){ branch.style.opacity='1'; branch.style.transform='none'; }
+    const rail = this.$('#heard-rail-fill'); if (rail) rail.style.transform='scaleY(1)';
+    this.$$('#heard [data-tick]').forEach(t => { t.style.strokeDasharray='none'; t.style.strokeDashoffset='0'; });
+    this.$$('#heard [data-stagger] > [data-reveal] > div').forEach(b => { b.style.transform='none'; });
+    this.$$('#flow [data-flow-node]').forEach(n => { n.style.background='var(--orange)'; n.style.borderColor='var(--orange)'; const s=n.querySelector('span'); if(s) s.style.color='var(--charcoal)'; });
+    this.$$('[data-static-show]').forEach(e => { e.style.opacity='1'; e.style.transform='none'; });
+    this.$$('[data-static-draw]').forEach(p => { p.style.strokeDasharray='none'; p.style.strokeDashoffset='0'; });
+  }
+  dismissPreloader(){
+    const p = this.$('#ps-pre');
+    if (!p || p.dataset.gone) return;
+    p.dataset.gone = '1';
+    clearTimeout(this._preTimer);
+    if (window.gsap && !this.REDUCED){
+      gsap.to(p, { yPercent:-110, duration:1.05, ease:'expo.inOut', onComplete:() => { p.style.display='none'; } });
+    } else {
+      p.style.transition = 'opacity .5s ease'; p.style.opacity = '0';
+      setTimeout(() => { p.style.display='none'; }, 520);
+    }
+  }
+
+  initFull(){
+    gsap.registerPlugin(ScrollTrigger);
+    if (this.opts.smooth && window.Lenis) this.initLenis();
+    if (this.opts.cursor && window.matchMedia('(pointer:fine)').matches) this.initCursor();
+    this.initNav();
+    this.initProgress();
+    this.buildReveals();
+    this.buildSections();
+    this.initModuleCards();
+    ScrollTrigger.refresh();
+    this.runIntro();
+    // Robustness: if RAF is throttled (hidden/backgrounded tab), the ticker never advances and
+    // tween "from" states would stay stuck. Detect that and show everything statically.
+    this._staticTimer = setTimeout(() => { if (window.gsap && gsap.ticker.frame < 10) this.forceStatic(); }, 1500);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(() => { if (gsap.ticker.frame < 10) this.forceStatic(); }, 800); });
+    window.addEventListener('resize', () => { clearTimeout(this._rz); this._rz = setTimeout(() => ScrollTrigger.refresh(), 200); });
+  }
+
+  initLenis(){
+    this.lenis = new Lenis({ lerp:0.1, smoothWheel:true, wheelMultiplier:1 });
+    this.lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => this.lenis.raf(t*1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  scrollTo(target){
+    if (this.lenis){ this.lenis.scrollTo(target, { offset:-72, duration:1.1 }); }
+    else { window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset - 72, behavior: this.REDUCED ? 'auto' : 'smooth' }); }
+  }
+
+  initCursor(){
+    const dot = this.$('#ps-dot'), ring = this.$('#ps-ring');
+    if (!dot || !ring) return;
+    dot.style.display = 'block'; ring.style.display = 'block';
+    document.body.style.cursor = 'none';
+    gsap.set([dot, ring], { xPercent:-50, yPercent:-50, opacity:0 });
+    const rx = gsap.quickTo(ring, 'x', { duration:0.4, ease:'power3' });
+    const ry = gsap.quickTo(ring, 'y', { duration:0.4, ease:'power3' });
+    let curShown = false;
+    window.addEventListener('mousemove', (e) => { if(!curShown){ curShown=true; gsap.to([dot,ring],{opacity:1,duration:0.3}); } gsap.set(dot, { x:e.clientX, y:e.clientY }); rx(e.clientX); ry(e.clientY); });
+    const grow = () => gsap.to(ring, { scale:2.3, borderColor:'rgba(251,173,24,0.9)', duration:0.3, ease:'power3.out' });
+    const shrink = () => gsap.to(ring, { scale:1, borderColor:'rgba(49,48,57,0.35)', duration:0.3, ease:'power3.out' });
+    const press = () => gsap.to(ring, { scale:0.8, duration:0.2 });
+    this.$$('a, button, [data-cursor], [data-magnetic], image-slot').forEach(el => {
+      el.addEventListener('mouseenter', grow); el.addEventListener('mouseleave', shrink);
+    });
+    window.addEventListener('mousedown', press);
+    window.addEventListener('mouseup', () => gsap.to(ring, { scale:1, duration:0.2 }));
+  }
+
+  initNav(){
+    const nav = this.$('#ps-nav'); this._nav = nav; this._lastY = 0;
+    this.wireNav();
+    // magnetic buttons
+    this.$$('[data-magnetic]').forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        gsap.to(el, { x:(e.clientX-(r.left+r.width/2))*0.3, y:(e.clientY-(r.top+r.height/2))*0.4, duration:0.4, ease:'power3.out' });
+      });
+      el.addEventListener('mouseleave', () => gsap.to(el, { x:0, y:0, duration:0.6, ease:'elastic.out(1,0.4)' }));
+    });
+  }
+
+  wireNav(){
+    this.$$('[data-nav]').forEach(a => { if (a.dataset.w) return; a.dataset.w = '1'; a.addEventListener('click', (e) => {
+      const href = a.getAttribute('href'); if (!href || href.charAt(0) !== '#') return;
+      const t = this.$(href); if (!t) return;
+      e.preventDefault(); this.closeMenu(); this.scrollTo(t);
+    }); });
+    const burger = this.$('#ps-burger');
+    if (burger && !burger.dataset.w){ burger.dataset.w = '1'; burger.addEventListener('click', () => this.toggleMenu()); }
+  }
+  toggleMenu(){
+    const m = this.$('#ps-menu'); if (!m) return;
+    if (m.dataset.open){ this.closeMenu(); return; }
+    m.dataset.open = '1'; m.style.visibility = 'visible'; m.style.transform = 'translateY(0)';
+    if (window.gsap && !this.REDUCED) gsap.fromTo('#ps-menu [data-menu-link]', { y:40, opacity:0 }, { y:0, opacity:1, duration:0.6, stagger:0.07, delay:0.14, ease:'expo.out' });
+  }
+  closeMenu(){
+    const m = this.$('#ps-menu'); if (!m || !m.dataset.open) return;
+    delete m.dataset.open; m.style.transform = 'translateY(-100%)';
+    setTimeout(() => { if (!m.dataset.open) m.style.visibility = 'hidden'; }, 620);
+  }
+
+  initProgress(){
+    this.sunArc = this.$('#ps-prog-arc');
+    this.sunDot = this.$('#ps-prog-dot');
+    this.sunGlow = this.$('#ps-prog-dot-glow');
+    if (this.sunArc){ this.sunLen = this.sunArc.getTotalLength(); this.sunArc.style.strokeDasharray = this.sunLen; this.sunArc.style.strokeDashoffset = this.sunLen; }
+    ScrollTrigger.create({ start:0, end:'max', onUpdate:(self) => { this.updateProgress(self.progress); this.onScroll(self.scroll()); } });
+  }
+  updateProgress(p){
+    if (!this.sunArc) return;
+    this.sunArc.style.strokeDashoffset = (this.sunLen*(1-p)).toFixed(1);
+    const pt = this.sunArc.getPointAtLength(p*this.sunLen);
+    this.sunDot.setAttribute('cx', pt.x.toFixed(1)); this.sunDot.setAttribute('cy', pt.y.toFixed(1));
+    this.sunGlow.setAttribute('cx', pt.x.toFixed(1)); this.sunGlow.setAttribute('cy', pt.y.toFixed(1));
+  }
+  onScroll(y){
+    const nav = this._nav; if (!nav) return;
+    if (y > 40){ nav.style.padding = '15px var(--pad-x)'; nav.style.background = 'rgba(250,249,245,0.82)'; nav.style.backdropFilter = 'blur(12px)'; nav.style.webkitBackdropFilter = 'blur(12px)'; nav.style.boxShadow = '0 1px 0 rgba(49,48,57,0.06)'; }
+    else { nav.style.padding = '26px var(--pad-x)'; nav.style.background = 'transparent'; nav.style.backdropFilter = 'none'; nav.style.webkitBackdropFilter = 'none'; nav.style.boxShadow = 'none'; }
+    if (y > this._lastY && y > 360 && !this.$('#ps-menu').dataset.open){ nav.style.transform = 'translateY(-112%)'; }
+    else { nav.style.transform = 'translateY(0)'; }
+    this._lastY = y;
+  }
+
+  // ---- Reusable reveal systems (whole document) ----
+  buildReveals(){
+    const ease = 'expo.out';
+    // Masked line headings (auto-split)
+    this.$$('[data-split]').forEach(h => {
+      if (h.closest('#hero')) return;
+      const st = new SplitType(h, { types:'lines' });
+      st.lines.forEach(line => {
+        line.style.overflow = 'hidden'; line.style.paddingBottom = '0.06em'; line.style.marginBottom = '-0.06em';
+        const inner = document.createElement('span'); inner.style.display = 'block';
+        while (line.firstChild) inner.appendChild(line.firstChild);
+        line.appendChild(inner);
+      });
+      gsap.set(h, { opacity:1 });
+      gsap.from(st.lines.map(l => l.firstChild), { yPercent:115, duration:1, ease, stagger:0.085, scrollTrigger:{ trigger:h, start:'top 86%' } });
+    });
+    // Staggered groups
+    this.$$('[data-stagger]').forEach(group => {
+      if (group.closest('#hero') || group.closest('#heard')) return;
+      const kids = this.$$('[data-reveal]', group).filter(k => k.closest('[data-stagger]') === group);
+      gsap.to(kids, { opacity:1, y:0, duration:0.85, ease, stagger:0.09, scrollTrigger:{ trigger:group, start:'top 84%' } });
+    });
+    // Lone reveals
+    this.$$('[data-reveal]').forEach(el => {
+      if (el.closest('#hero') || el.closest('[data-stagger]')) return;
+      gsap.to(el, { opacity:1, y:0, duration:0.9, ease, scrollTrigger:{ trigger:el, start:'top 88%' } });
+    });
+    // Count-ups
+    this.$$('[data-count]').forEach(el => {
+      const to = parseFloat(el.dataset.count); const o = { v:0 }; el.textContent = '0';
+      gsap.to(o, { v:to, duration:1.6, ease:'power2.out', scrollTrigger:{ trigger:el, start:'top 90%', once:true }, onUpdate:() => { el.textContent = Math.round(o.v); } });
+    });
+    // Marquees
+    this.$$('[data-marquee]').forEach(track => {
+      const speed = parseFloat(track.dataset.speed || '50');
+      const half = track.scrollWidth / 2;
+      const tw = gsap.to(track, { x:-half, duration:half/speed, ease:'none', repeat:-1 });
+      const wrap = track.closest('[data-marquee-wrap]') || track;
+      wrap.addEventListener('mouseenter', () => tw.pause());
+      wrap.addEventListener('mouseleave', () => tw.play());
+    });
+    // Subtle parallax
+    this.$$('[data-parallax]').forEach(el => {
+      const amt = parseFloat(el.dataset.parallax || '0.1');
+      gsap.to(el, { yPercent:-amt*100, ease:'none', scrollTrigger:{ trigger:el, start:'top bottom', end:'bottom top', scrub:true } });
+    });
+  }
+
+  // ---- Section-specific choreography (extended in later stages) ----
+  buildSections(){
+    this.mm = gsap.matchMedia();
+    this.sectionHeard();
+    this.sectionFlow();
+    this.sectionSampling();
+    this.sectionArch();
+    this.sectionRoadmap();
+    this.sectionTimeline();
+    this.applyDocVisibility();
+  }
+
+  sectionRoadmap(){ this.wireRoadmapToggle(); }
+
+  sectionTimeline(){
+    const fill = this.$('#tl-fill'); if (!fill) return;
+    fill.setAttribute('data-static-show','');
+    gsap.to(fill, { scaleX:1, ease:'none', scrollTrigger:{ trigger:'#tl-wrap', start:'top 78%', end:'bottom 82%', scrub:true } });
+  }
+
+  applyDocVisibility(){
+    const d = this.$('#documents'); if (d) d.style.display = (this.props.showDocuments === false) ? 'none' : '';
+  }
+  esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  renderBlock(b){
+    const e = this.esc.bind(this);
+    if (b.t==='para') return '<p class="ps-m-p">'+e(b.text)+'</p>';
+    if (b.t==='list') return '<ul class="ps-m-list">'+b.items.map(i=>'<li>'+e(i)+'</li>').join('')+'</ul>';
+    if (b.t==='steps') return '<ol class="ps-m-steps">'+b.items.map(i=>'<li>'+e(i)+'</li>').join('')+'</ol>';
+    if (b.t==='chips') return '<div class="ps-chip-row">'+b.items.map(c=>'<span class="ps-chip">'+e(c)+'</span>').join('')+'</div>';
+    if (b.t==='kv') return (b.heading?'<div class="ps-kv-h">'+e(b.heading)+'</div>':'')+'<div class="ps-kv">'+b.rows.map(r=>'<div class="ps-kv-row"><span class="ps-kv-k">'+e(r[0])+'</span><span class="ps-kv-v">'+e(r[1])+'</span></div>').join('')+'</div>';
+    if (b.t==='note') return '<div class="ps-m-note">'+e(b.text)+'</div>';
+    if (b.t==='diagram') return '<pre class="ps-diagram">'+e(b.text)+'</pre>';
+    return '';
+  }
+  renderModal(id){
+    const m = (window.PS_MODULES||{})[id]; if (!m) return;
+    this.$('#ps-modal-title').textContent = m.title;
+    this.$('#ps-modal-chip').textContent = m.chip;
+    const icon = this.$('#ps-modal-icon'); icon.innerHTML='';
+    const cardSvg = (this._moduleCards && this._moduleCards[id]) ? this._moduleCards[id].querySelector('svg') : null;
+    if (cardSvg){ const c = cardSvg.cloneNode(true); c.setAttribute('width','24'); c.setAttribute('height','24'); icon.appendChild(c); }
+    let html = m.intro ? '<p class="ps-m-intro" id="ps-modal-desc">'+this.esc(m.intro)+'</p>' : '';
+    m.sections.forEach(sec=>{ html += '<div class="ps-m-sec"><div class="ps-m-eyebrow">'+this.esc(sec.eyebrow)+'</div>'; sec.blocks.forEach(b=> html += this.renderBlock(b)); html += '</div>'; });
+    const body = this.$('#ps-modal-body'); body.innerHTML = html; body.scrollTop = 0;
+  }
+  openModal(id, trigger){
+    if (this._modalOpen) return; this._modalOpen = true; this._modalTrigger = trigger;
+    this.renderModal(id);
+    const modal = this.$('#ps-modal'); modal.removeAttribute('hidden'); modal.setAttribute('data-open','');
+    ['main','#ps-nav','#ps-foot','#ps-prog'].forEach(s=>{ const el=this.$(s); if(el) el.setAttribute('inert',''); });
+    document.body.style.overflow='hidden'; if (this.lenis) { try{ this.lenis.stop(); }catch(e){} }
+    const bd=this.$('#ps-modal-backdrop'), pn=this.$('#ps-modal-panel');
+    const mobile = window.matchMedia('(max-width:640px)').matches;
+    if (this.REDUCED || !window.gsap){ bd.style.opacity='1'; pn.style.opacity='1'; pn.style.transform='none'; }
+    else { gsap.set(pn,{opacity:0,y:mobile?'100%':24,scale:mobile?1:0.98}); gsap.set(bd,{opacity:0}); gsap.to(bd,{opacity:1,duration:0.3,ease:'power2.out'}); gsap.to(pn,{opacity:1,y:0,scale:1,duration:0.5,ease:'expo.out'}); gsap.from('#ps-modal-body .ps-m-sec, #ps-modal-body .ps-m-intro',{opacity:0,y:14,duration:0.5,stagger:0.04,delay:0.16,ease:'expo.out'}); }
+    setTimeout(()=>{ const c=this.$('#ps-modal-close'); if(c) c.focus(); }, 60);
+  }
+  closeModal(){
+    if (!this._modalOpen) return;
+    const modal=this.$('#ps-modal'), bd=this.$('#ps-modal-backdrop'), pn=this.$('#ps-modal-panel');
+    const done=()=>{ modal.setAttribute('hidden',''); modal.removeAttribute('data-open'); this._modalOpen=false; document.body.style.overflow=''; if(this.lenis){ try{ this.lenis.start(); }catch(e){} } ['main','#ps-nav','#ps-foot','#ps-prog'].forEach(s=>{ const el=this.$(s); if(el) el.removeAttribute('inert'); }); if(this._modalTrigger){ try{ this._modalTrigger.focus(); }catch(e){} } };
+    if (this.REDUCED || !window.gsap){ done(); }
+    else { gsap.to(pn,{opacity:0,y:16,duration:0.3,ease:'power2.in'}); gsap.to(bd,{opacity:0,duration:0.26,onComplete:done}); }
+  }
+  trapFocus(e){
+    const f = this.$$('#ps-modal-panel button, #ps-modal-panel a[href], #ps-modal-panel [tabindex]:not([tabindex="-1"])').filter(el=>el.offsetParent!==null);
+    if (!f.length) return; const first=f[0], last=f[f.length-1];
+    if (e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+  initModuleCards(){
+    if (this._cardsWired) return; this._cardsWired = true;
+    const map={'Storefront & B2B':'storefront','Pricing & quote':'pricing','Sampling & QA':'sampling','Payments':'payments','Documents':'documents','Fulfilment':'fulfilment','Integration':'integration','Compliance':'compliance'};
+    this._moduleCards={};
+    this.$$('#modules [data-stagger] > [data-reveal]').forEach(card=>{
+      const h3=card.querySelector('h3'); if(!h3) return; const id=map[h3.textContent.trim()]; if(!id) return;
+      this._moduleCards[id]=card; card.classList.add('ps-module-card');
+      card.setAttribute('role','button'); card.setAttribute('tabindex','0'); card.setAttribute('aria-haspopup','dialog'); card.setAttribute('aria-controls','ps-modal'); card.style.cursor='pointer';
+      const aff=document.createElement('div'); aff.className='ps-card-aff'; aff.innerHTML='View the build <span>\u2192</span>'; card.appendChild(aff);
+      card.addEventListener('click',()=>this.openModal(id,card));
+      card.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); this.openModal(id,card); } });
+    });
+    const close=this.$('#ps-modal-close'); if(close) close.addEventListener('click',()=>this.closeModal());
+    const bd=this.$('#ps-modal-backdrop'); if(bd) bd.addEventListener('click',()=>this.closeModal());
+    document.addEventListener('keydown',e=>{ if(this._modalOpen){ if(e.key==='Escape'){ this.closeModal(); } else if(e.key==='Tab'){ this.trapFocus(e); } } });
+  }
+
+  wireRoadmapToggle(){
+    const btns = this.$$('#rm-toggle button'); if (!btns.length || this._rmWired) return; this._rmWired = true;
+    const setPhase = (n) => {
+      this._phase = n;
+      const crown = this.$('#rm-crown'); if (crown) crown.style.left = n===1 ? '23%' : '77%';
+      const sho = this.$('#rm-shopify'), one = this.$('#rm-oneview');
+      if (sho && one){
+        const master = n===1 ? sho : one, slave = n===1 ? one : sho;
+        master.style.borderColor='var(--orange)'; master.style.background='rgba(251,173,24,0.12)';
+        slave.style.borderColor='rgba(255,255,255,0.16)'; slave.style.background='rgba(255,255,255,0.04)';
+      }
+      const a1=this.$('#rm-arrow-one'), a2=this.$('#rm-arrow-two'), lbl=this.$('#rm-arrow-label');
+      if (a1) a1.style.opacity = n===1 ? '1' : '0';
+      if (a2) a2.style.opacity = n===2 ? '1' : '0';
+      if (lbl) lbl.innerHTML = n===1 ? 'finance<br>one-way' : 'two-way<br>sync';
+      const d1=this.$('#rm-desc-1'), d2=this.$('#rm-desc-2');
+      if (d1) d1.style.opacity = n===1 ? '1' : '0';
+      if (d2) d2.style.opacity = n===2 ? '1' : '0';
+      btns.forEach(b => { const on = +b.dataset.phase===n; b.style.background = on ? 'var(--orange)' : 'transparent'; b.style.color = on ? 'var(--charcoal)' : 'rgba(250,249,245,0.7)'; });
+    };
+    btns.forEach(b => b.addEventListener('click', () => setPhase(+b.dataset.phase)));
+    setPhase(1);
+  }
+
+  sectionSampling(){
+    const forks = this.$$('#sampling-fork [data-fork-line]');
+    forks.forEach(p => {
+      p.setAttribute('data-static-draw','');
+      const L = p.getTotalLength();
+      gsap.set(p, { strokeDasharray:L, strokeDashoffset:L });
+      gsap.to(p, { strokeDashoffset:0, duration:0.9, ease:'power2.out', scrollTrigger:{ trigger:'#sampling-fork', start:'top 90%' } });
+    });
+    this.$$('#sampling [data-sample-card]').forEach(card => {
+      const i = +card.dataset.sampleCard, line = forks[i];
+      card.addEventListener('mouseenter', () => { if (line) gsap.to(line, { stroke:'var(--orange)', duration:0.3 }); forks.forEach((f, j) => { if (j !== i) gsap.to(f, { opacity:0.3, duration:0.3 }); }); });
+      card.addEventListener('mouseleave', () => { if (line) gsap.to(line, { stroke:'var(--line-2)', duration:0.3 }); forks.forEach(f => gsap.to(f, { opacity:1, duration:0.3 })); });
+    });
+  }
+
+  drawArch(){
+    const svg = this.$('#arch-svg'), hub = this.$('#arch-hub'), stage = this.$('#arch-stage');
+    if (!svg || !hub || !stage) return [];
+    const sb = stage.getBoundingClientRect();
+    if (sb.width < 2) return [];
+    const hb = hub.getBoundingClientRect();
+    const hx = hb.left + hb.width/2 - sb.left, hy = hb.top + hb.height/2 - sb.top;
+    svg.setAttribute('viewBox', '0 0 ' + sb.width + ' ' + sb.height);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const NS = 'http://www.w3.org/2000/svg', paths = [];
+    this.$$('#arch-stage [data-arch-node]').forEach(n => {
+      const nb = n.getBoundingClientRect();
+      const onLeft = (nb.left + nb.width/2 - sb.left) < hx;
+      const nx = (onLeft ? nb.right : nb.left) - sb.left, ny = nb.top + nb.height/2 - sb.top;
+      const mx = (hx + nx) / 2;
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', 'M' + hx.toFixed(1) + ',' + hy.toFixed(1) + ' C' + mx.toFixed(1) + ',' + hy.toFixed(1) + ' ' + mx.toFixed(1) + ',' + ny.toFixed(1) + ' ' + nx.toFixed(1) + ',' + ny.toFixed(1));
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'rgba(255,255,255,0.16)'); path.setAttribute('stroke-width', '1.5');
+      path.setAttribute('data-arch-path', ''); path.setAttribute('data-static-draw', '');
+      svg.appendChild(path); paths.push(path);
+    });
+    return paths;
+  }
+
+  sectionArch(){
+    const stage = this.$('#arch-stage'); if (!stage) return;
+    // mw arrow dot (one-way) runs at all sizes
+    gsap.to('#arch-mw-dot', { attr:{ cx:108 }, duration:1.6, ease:'power1.in', repeat:-1, repeatDelay:0.9, scrollTrigger:{ trigger:'#architecture', start:'top 65%' } });
+    this.mm.add('(min-width:861px)', () => {
+      let paths = this.drawArch();
+      const nodes = this.$$('#arch-stage [data-arch-node]'), hub = this.$('#arch-hub');
+      gsap.set(nodes, { opacity:0, scale:0.92, transformOrigin:'center' });
+      gsap.set(hub, { opacity:0, scale:0.8 });
+      paths.forEach(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray:L, strokeDashoffset:L }); });
+      const tl = gsap.timeline({ scrollTrigger:{ trigger:'#architecture', start:'top 68%' } });
+      tl.to(hub, { opacity:1, scale:1, duration:0.9, ease:'back.out(1.5)' })
+        .to(paths, { strokeDashoffset:0, duration:1.3, stagger:0.09, ease:'power2.out' }, 0.3)
+        .to(nodes, { opacity:1, scale:1, duration:0.7, stagger:0.09, ease:'expo.out' }, 0.5);
+      // travelling dots along each connector
+      paths.forEach((p, i) => {
+        const L = p.getTotalLength();
+        const dot = p.cloneNode(); dot.removeAttribute('data-static-draw'); dot.removeAttribute('data-arch-path');
+        dot.setAttribute('stroke', 'var(--orange)'); dot.setAttribute('stroke-width', '3'); dot.setAttribute('stroke-linecap', 'round');
+        dot.style.strokeDasharray = '3 ' + L; svg_append(p, dot);
+        gsap.fromTo(dot, { strokeDashoffset:L }, { strokeDashoffset:0, duration:1.7, ease:'power1.inOut', repeat:-1, repeatDelay:1.6, delay:1.1 + i*0.1, scrollTrigger:{ trigger:'#architecture', start:'top 68%' } });
+      });
+      function svg_append(ref, el){ ref.parentNode.appendChild(el); }
+      const refresh = () => { const np = this.drawArch(); np.forEach(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray:L, strokeDashoffset:0 }); }); };
+      ScrollTrigger.addEventListener('refreshInit', refresh);
+      return () => { gsap.set([nodes, hub], { clearProps:'all' }); ScrollTrigger.removeEventListener('refreshInit', refresh); };
+    });
+  }
+
+  sectionHeard(){
+    const grid = this.$('#heard [data-stagger]'); if (!grid) return;
+    const cards = this.$$(':scope > [data-reveal]', grid);
+    const badges = cards.map(c => c.firstElementChild).filter(Boolean);
+    const ticks = this.$$('#heard [data-tick]');
+    gsap.set(grid, { perspective:1200 });
+    gsap.set(cards, { opacity:0, y:54, scale:0.92, rotationX:16, transformOrigin:'50% 100%' });
+    gsap.set(badges, { scale:0 });
+    ticks.forEach(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray:L, strokeDashoffset:L }); });
+    const tl = gsap.timeline({ scrollTrigger:{ trigger:grid, start:'top 80%', once:true } });
+    tl.to(cards, { opacity:1, y:0, scale:1, rotationX:0, duration:1.0, ease:'expo.out', stagger:{ each:0.085, from:'start' } }, 0)
+      .to(badges, { scale:1, duration:0.7, ease:'back.out(2.4)', stagger:{ each:0.085, from:'start' } }, 0.2)
+      .to(ticks, { strokeDashoffset:0, duration:0.45, ease:'power2.out', stagger:{ each:0.085, from:'start' } }, 0.36);
+  }
+
+  sectionFlow(){
+    const track = this.$('#flow-track'); if (!track) return;
+    const nodes = this.$$('[data-flow-node]', track);
+    const fill = this.$('#flow-line-fill'), token = this.$('#flow-token'), branch = this.$('[data-flow-branch]');
+    let xs = [];
+    const compute = () => { xs = nodes.map(n => n.offsetLeft + n.offsetWidth/2); };
+    const setActive = (n, on) => {
+      const num = n.querySelector('span'), card = n.closest('[data-flow-step]');
+      if (on){ n.style.background='var(--orange)'; n.style.borderColor='var(--orange)'; n.style.boxShadow='0 0 0 6px var(--orange-wash)'; if(num) num.style.color='var(--charcoal)'; if(card) card.style.opacity='1'; }
+      else { n.style.background='var(--white)'; n.style.borderColor='var(--line-2)'; n.style.boxShadow='none'; if(num) num.style.color='var(--gray)'; if(card) card.style.opacity='0.45'; }
+    };
+    const update = (p) => {
+      if (!xs.length) compute();
+      const x0 = xs[0], xN = xs[xs.length-1], fx = x0 + p*(xN-x0);
+      if (fill){ fill.style.left = x0+'px'; fill.style.width = Math.max(0, fx-x0)+'px'; }
+      if (token){ token.style.transform = 'translateX('+fx+'px)'; token.style.opacity = '1'; }
+      nodes.forEach((n, i) => setActive(n, xs[i] <= fx+8));
+      if (branch){ const open = xs[2] <= fx+8; gsap.to(branch, { opacity:open?1:0.001, y:open?0:12, duration:0.4, overwrite:true }); }
+    };
+    this.mm.add('(min-width:1025px)', () => {
+      compute();
+      if (branch) gsap.set(branch, { opacity:0.001, y:12 });
+      nodes.forEach((n, i) => setActive(n, i === 0));
+      const tw = gsap.to(track, {
+        x: () => { compute(); return -(track.scrollWidth - window.innerWidth + 40); },
+        ease: 'none',
+        scrollTrigger: { trigger:'#flow', start:'top top', end: () => '+=' + (track.scrollWidth - window.innerWidth + 40), pin:true, anticipatePin:1, scrub:1, invalidateOnRefresh:true, onRefresh:compute, onUpdate:(self) => update(self.progress) }
+      });
+      update(0);
+      return () => { track.style.transform=''; nodes.forEach(n => setActive(n, true)); if (branch) gsap.set(branch, { opacity:1, y:0 }); };
+    });
+    this.mm.add('(max-width:1024px)', () => {
+      nodes.forEach(n => setActive(n, true));
+      if (branch) gsap.set(branch, { opacity:1, y:0 });
+      this.$$('[data-flow-step]', track).forEach(c => { c.style.opacity='1'; gsap.from(c, { opacity:0, y:30, duration:0.7, ease:'expo.out', scrollTrigger:{ trigger:c, start:'top 88%' } }); });
+    });
+  }
+
+  runIntro(){
+    const pre = this.$('#ps-pre');
+    if (!pre || pre.dataset.gone){ this.hardHidePreloader(); return; }
+    this.$$('#ps-presun [data-ray]').forEach(r => { const L = r.getTotalLength(); gsap.set(r, { strokeDasharray:L, strokeDashoffset:L }); });
+    const tl = gsap.timeline();
+    tl.to('#ps-presun [data-ray]', { strokeDashoffset:0, duration:0.5, stagger:0.03, ease:'power2.out' }, 0.15)
+      .from('#ps-presun circle', { scale:0, transformOrigin:'center', duration:0.6, ease:'back.out(2)' }, 0.1)
+      .from('#ps-prelogo', { y:24, opacity:0, duration:0.65, ease:'expo.out' }, 0.4)
+      .to('#ps-preline', { scaleX:1, duration:0.65, ease:'power2.inOut' }, 0.55)
+      .to('#ps-pre', { yPercent:-110, duration:1.0, ease:'expo.inOut', onComplete:() => { pre.dataset.gone='1'; pre.style.display='none'; } }, '+=0.18')
+      .add(() => this.heroIn(), '<+0.45');
+  }
+
+  heroIn(){
+    if (this._heroDone || this._forcedStatic) return; this._heroDone = true;
+    const h1 = this.$('#hero h1'); const lines = [];
+    if (h1 && window.SplitType){
+      try {
+        const st = new SplitType(h1, { types:'lines' });
+        st.lines.forEach(line => {
+          line.style.overflow='hidden'; line.style.paddingBottom='0.08em'; line.style.marginBottom='-0.08em';
+          const inner = document.createElement('span'); inner.style.display='block';
+          while (line.firstChild) inner.appendChild(line.firstChild);
+          line.appendChild(inner); lines.push(inner);
+        });
+      } catch(e){}
+    }
+    const tl = gsap.timeline({ defaults:{ ease:'expo.out' } });
+    if (lines.length) tl.from(lines, { yPercent:118, duration:1.0, stagger:0.09 }, 0);
+    tl.to('#hero [data-reveal]', { opacity:1, y:0, duration:0.9, stagger:0.1 }, 0.3)
+      .fromTo('#hero [data-hero-frame]', { clipPath:'inset(100% 0% 0% 0%)' }, { clipPath:'inset(0% 0% 0% 0%)', duration:1.15 }, 0.2)
+      .fromTo('#hero [data-hero-sun]', { opacity:0, scale:0.82 }, { opacity:1, scale:1, duration:1.5 }, 0.1)
+      .fromTo('#hero [data-hero-rays]', { opacity:0, scale:0.7, rotate:-25 }, { opacity:1, scale:1, rotate:0, duration:1.6 }, 0.15);
+    gsap.to('#hero [data-hero-art]', { yPercent:12, ease:'none', scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:true } });
+    gsap.to('#hero [data-hero-sun]', { yPercent:-18, ease:'none', scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:true } });
+  }
+}
+</script>
+</body>
+</html>
